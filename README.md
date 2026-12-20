@@ -1,0 +1,41 @@
+# PawMatch — Animal Shelter Adoption System
+
+Term project for **BLM3041 Database Management** (Yıldız Technical University, Fall 2026).
+A PostgreSQL-backed application with a user interface for managing shelter animals, adoption applications and shelter statistics.
+
+## Features
+- **Animal records**: animals are registered with species, age, vaccination status and health records.
+- **Adoption applications**: candidates apply to adopt an animal; shelter staff approve or reject applications.
+- **Shelter statistics**: after every adoption, the shelter's occupancy rate and adoption statistics are updated automatically.
+- **Two roles**: `admin` (shelter staff) and `candidate` (adoption candidate), each with its own screens and database privileges.
+
+## Tech stack
+- **Database:** PostgreSQL 16+ (tables, constraints, sequence, index, views, PL/pgSQL functions and triggers, roles)
+- **Interface:** see `app/` (plain SQL, no ORM)
+
+## Project structure
+```
+sql/
+  01_schema.sql         tables, primary/foreign keys, constraints, sequence, index
+  02_seed.sql           sample data (at least 10 rows per table)
+  03_views_queries.sql  views and application queries
+  04_functions.sql      PL/pgSQL functions
+  05_triggers.sql       triggers
+  06_roles.sql          database roles and privileges
+app/                    user interface
+```
+
+## Getting started
+1. Create the database and load the SQL files in order:
+   ```sh
+   createdb pawmatch
+   for f in sql/0*.sql; do psql -v ON_ERROR_STOP=1 -d pawmatch -f "$f"; done
+   ```
+2. Copy `.env.example` to `.env` and fill in your database connection details.
+3. Start the interface by following the instructions in `app/`.
+
+## Team
+- Tamer
+- Baran Aktan
+- Yunus
+- Baran Arçeken

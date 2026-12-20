@@ -1,0 +1,31 @@
+# Course material — never commit
+slaytlar/
+projekonusu/
+
+# Secrets / local
+.env
+.env.*
+!.env.example
+
+# Local agent settings (each member uses their own agent)
+.claude/
+.cursor/
+.codex/
+.gemini/
+
+# Build / deps
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+dist/
+build/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Submission output
+submission/
+*.zip
