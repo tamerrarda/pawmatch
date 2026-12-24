@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · PawMatch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css?v=6">
+</head>
+<body>
+<%
+  const paw = '<svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><ellipse cx="16" cy="21" rx="7" ry="6"/><circle cx="7" cy="13" r="3"/><circle cx="12.5" cy="7.5" r="3"/><circle cx="19.5" cy="7.5" r="3"/><circle cx="25" cy="13" r="3"/></svg>';
+  const isActive = (href) => currentPath === href || (href !== '/admin' && currentPath.startsWith(href + '/'));
+%>
+<% if (user && user.role === 'admin') { %>
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="/admin"><%- paw %> PawMatch</a>
+    <nav class="side-nav">
+      <% for (const [href, text] of [['/admin', 'Panel'], ['/admin/animals', 'Hayvanlar'], ['/admin/applications', 'Başvurular'],
+           ['/admin/vaccines', 'Aşı takibi'], ['/admin/stats', 'İstatistikler'], ['/admin/shelter-report', 'Barınak raporu']]) { %>
+        <a href="<%= href %>" class="<%= isActive(href) ? 'active' : '' %>"><%= text %></a>
+      <% } %>
+    </nav>
+    <div class="side-user">
+      <span class="avatar"><%= user.name.split(' ').map((w) => w[0]).join('').slice(0, 2) %></span>
+      <span class="who-text"><strong><%= user.name %></strong><small><%= labels.role[user.role] %></small></span>
+      <form method="post" action="/logout"><button class="btn btn-ghost btn-sm">Çıkış</button></form>
+    </div>
+  </aside>
+  <main class="content">
+<% } else if (user) { %>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/animals"><%- paw %> PawMatch</a>
+    <nav class="top-nav">
+      <% for (const [href, text] of [['/animals', 'Dostlar'], ['/recommendations', 'Bana önerilenler'], ['/applications', 'Başvurularım']]) { %>
+        <a href="<%= href %>" class="<%= isActive(href) ? 'active' : '' %>"><%= text %></a>
+      <% } %>
+    </nav>
+    <div class="who"><strong><%= user.name %></strong>
+      <form method="post" action="/logout"><button class="btn btn-sm">Çıkış</button></form>
+    </div>
+  </div>
+</header>
+<main class="container">
+<% } else { %>
+<main>
+<% } %>
+<% if (user) { %><%- include('flash') %><% } %>

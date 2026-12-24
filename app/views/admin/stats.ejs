@@ -1,0 +1,9 @@
+<%- include('../partials/header') %>
+<h1>Sahiplenme istatistikleri</h1>
+<p class="muted">Tür bazında sahiplenme sayısı ve barınakta ortalama bekleme süresi.</p>
+<form method="get" class="card inline-form">
+  <label>En az sahiplenme sayısı <input type="number" name="min" min="1" value="<%= minAdoptions %>" required></label>
+  <button class="btn btn-primary">Uygula</button>
+</form>
+<%- include('../partials/result-table', { result, emptyText: 'Bu eşiği geçen tür yok.' }) %>
+<%- include('../partials/footer') %>

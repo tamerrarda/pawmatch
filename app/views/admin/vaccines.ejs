@@ -1,0 +1,19 @@
+<%- include('../partials/header') %>
+<h1>Aşı takibi</h1>
+<p class="muted">Seçilen aşıyı henüz olmamış, barınaktaki hayvanlar.</p>
+<form method="get" class="card inline-form">
+  <label>Aşı
+    <select name="vaccine_id" required>
+      <option value="">Seçin</option>
+      <% for (const v of vaccines) { %>
+        <option value="<%= v.vaccine_id %>" <%= vaccineId === v.vaccine_id ? 'selected' : '' %>><%= v.name %><%= v.is_mandatory ? ' (zorunlu)' : '' %></option>
+      <% } %>
+    </select>
+  </label>
+  <button class="btn btn-primary">Listele</button>
+</form>
+<% if (result) { %>
+  <h2><%= result.rows.length %> hayvan bu aşıyı bekliyor</h2>
+  <%- include('../partials/result-table', { result, emptyText: 'Bu aşı eksik olan hayvan yok.' }) %>
+<% } %>
+<%- include('../partials/footer') %>

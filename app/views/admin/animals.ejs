@@ -1,0 +1,32 @@
+<%- include('../partials/header') %>
+<div class="page-head">
+  <h1>Hayvanlar <small class="muted"><%= total %> kayıt</small></h1>
+  <a class="btn btn-primary" href="/admin/animals/new">+ Hayvan ekle</a>
+</div>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>No</th><th>Ad</th><th>Tür</th><th>Yaş</th><th>Cinsiyet</th><th>Barınak</th><th>Kabul</th><th>Durum</th><th></th></tr></thead>
+  <tbody>
+  <% for (const a of animals) { %>
+    <tr>
+      <td>#<%= a.animal_id %></td><td><%= a.name %></td><td><%= a.species %></td><td><%= a.age %></td>
+      <td><%= labels.gender[a.gender] ?? a.gender %></td><td><%= a.shelter %></td><td><%= labels.format(a.intake_date) %></td>
+      <td><span class="badge badge-<%= a.status %>"><%= labels.status[a.status] %></span></td>
+      <td class="actions">
+        <a class="btn btn-sm" href="/admin/animals/<%= a.animal_id %>/health">Sağlık</a>
+        <form method="post" action="/admin/animals/<%= a.animal_id %>/delete"
+              onsubmit="return confirm('Bu hayvan silinsin mi?')">
+          <button class="btn btn-sm btn-danger">Sil</button>
+        </form>
+      </td>
+    </tr>
+  <% } %>
+  </tbody>
+</table>
+</div>
+<nav class="pager">
+  <% if (pageNo > 1) { %><a class="btn btn-sm" href="?page=<%= pageNo - 1 %>">← Önceki</a><% } %>
+  <span class="muted">Sayfa <%= pageNo %> / <%= pageCount %></span>
+  <% if (pageNo < pageCount) { %><a class="btn btn-sm" href="?page=<%= pageNo + 1 %>">Sonraki →</a><% } %>
+</nav>
+<%- include('../partials/footer') %>

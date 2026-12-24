@@ -1,0 +1,28 @@
+<%- include('../partials/header') %>
+<div class="page-head">
+  <h1><%= animal.name %> <small class="muted">#<%= animal.animal_id %> · <%= animal.species %> · <%= animal.age %> yaş</small></h1>
+  <a class="btn btn-ghost" href="/admin/animals">← Hayvanlar</a>
+</div>
+<div class="grid two">
+  <section>
+    <h2>Sağlık kayıtları</h2>
+    <% if (!records.length) { %><p class="empty">Henüz sağlık kaydı yok.</p><% } %>
+    <% for (const r of records) { %>
+      <form method="post" action="/admin/animals/<%= animal.animal_id %>/health/<%= r.record_no %>" class="card stack">
+        <div class="row-between"><strong>Kayıt <%= r.record_no %></strong><span class="muted"><%= labels.format(r.record_date) %> · <%= r.vet_name %></span></div>
+        <textarea name="description" rows="2" required maxlength="500"><%= r.description %></textarea>
+        <div><button class="btn btn-sm">Güncelle</button></div>
+      </form>
+    <% } %>
+  </section>
+  <section>
+    <h2>Yeni kayıt</h2>
+    <form method="post" action="/admin/animals/<%= animal.animal_id %>/health" class="card stack">
+      <label>Tarih <input type="date" name="record_date" required max="<%= new Date().toISOString().slice(0, 10) %>"></label>
+      <label>Veteriner <input name="vet_name" required maxlength="80"></label>
+      <label>Açıklama <textarea name="description" rows="3" required maxlength="500"></textarea></label>
+      <button class="btn btn-primary">Ekle</button>
+    </form>
+  </section>
+</div>
+<%- include('../partials/footer') %>

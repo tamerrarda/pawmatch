@@ -1,0 +1,26 @@
+<%- include('../partials/header') %>
+<section class="hero">
+  <h1><%= title %></h1>
+  <form method="get" action="/animals" class="search">
+    <label>Tür
+      <select name="species_id" required>
+        <option value="">Seçin</option>
+        <% for (const s of species) { %>
+          <option value="<%= s.species_id %>" <%= String(s.species_id) === query.species_id ? 'selected' : '' %>><%= s.name %></option>
+        <% } %>
+      </select>
+    </label>
+    <label>Yaş (en az) <input type="number" name="min_age" min="0" max="40" value="<%= query.min_age ?? '' %>" placeholder="0"></label>
+    <label>Yaş (en çok) <input type="number" name="max_age" min="0" max="40" value="<%= query.max_age ?? '' %>" placeholder="40"></label>
+    <button class="btn btn-primary">Ara</button>
+    <% if (searching) { %><a class="btn btn-ghost" href="/animals">Temizle</a><% } %>
+  </form>
+</section>
+<p class="muted"><%= animals.length %> dost listeleniyor</p>
+<% if (!animals.length) { %>
+  <p class="empty">Bu kriterlere uyan hayvan yok. Yaş aralığını genişletmeyi deneyin.</p>
+<% } %>
+<div class="grid cards">
+  <% for (const animal of animals) { %><%- include('../partials/animal-card', { animal }) %><% } %>
+</div>
+<%- include('../partials/footer') %>

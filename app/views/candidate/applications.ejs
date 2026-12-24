@@ -1,0 +1,33 @@
+<%- include('../partials/header') %>
+<div class="page-head">
+  <h1>Başvurularım</h1>
+  <a class="btn btn-primary" href="/animals">Dostlara göz at</a>
+</div>
+<% if (!result.rows.length) { %>
+  <p class="empty">Henüz başvurunuz yok.</p>
+<% } else { %>
+<div class="table-wrap">
+<table>
+  <thead><tr>
+    <% for (const f of result.fields) { %><th><%= labels.column[f.name] ?? f.name %></th><% } %><th></th>
+  </tr></thead>
+  <tbody>
+  <% for (const row of result.rows) { %>
+    <tr>
+      <% for (const f of result.fields) { const v = row[f.name]; %>
+        <td><% if (f.name === 'status') { %><span class="badge badge-<%= v %>"><%= labels.status[v] ?? v %></span><% } else { %><%= labels.format(v) %><% } %></td>
+      <% } %>
+      <td class="actions">
+        <% if (row.status === 'pending' && row.application_id) { %>
+        <form method="post" action="/applications/<%= row.application_id %>/withdraw" onsubmit="return confirm('Başvuru geri çekilsin mi?')">
+          <button class="btn btn-sm btn-danger">Geri çek</button>
+        </form>
+        <% } %>
+      </td>
+    </tr>
+  <% } %>
+  </tbody>
+</table>
+</div>
+<% } %>
+<%- include('../partials/footer') %>

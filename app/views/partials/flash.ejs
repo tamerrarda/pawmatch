@@ -1,0 +1,13 @@
+<% for (const m of flash) { %>
+  <div class="alert alert-<%= m.type %>" role="<%= m.type === 'error' ? 'alert' : 'status' %>">
+    <% if (m.type === 'error') { %>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+    <% } else if (m.type === 'info' || m.type === 'notice') { %>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg>
+    <% } else { %>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+    <% } %>
+    <% const heading = { info: 'Sistem bildirimi', error: 'İşlem yapılamadı', success: 'Tamam' }[m.type]; %>
+    <div><% if (heading) { %><strong><%= heading %></strong><% } %><span><%= m.text %></span></div>
+  </div>
+<% } %>

@@ -1,0 +1,46 @@
+<%- include('partials/header') %>
+<div class="login">
+  <section class="login-hero">
+    <a class="brand brand-light" href="/login"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><ellipse cx="16" cy="21" rx="7" ry="6"/><circle cx="7" cy="13" r="3"/><circle cx="12.5" cy="7.5" r="3"/><circle cx="19.5" cy="7.5" r="3"/><circle cx="25" cy="13" r="3"/></svg> PawMatch</a>
+    <div class="mascot" data-mascot role="img" aria-label="Sürükleyerek 360 derece çevrilebilen golden retriever yavrusu"><img src="/img/mascot-dog.png" alt="" width="836" height="919" draggable="false"></div>
+    <p class="mascot-hint">Sürükleyerek 360° çevir</p>
+    <div class="login-copy">
+      <h1>Her pati bir yuva bekliyor.</h1>
+      <p>Barınaktaki dostlarımızı tanıyın, sahiplenme başvurunuzu yapın ve sürecin her adımını buradan takip edin.</p>
+    </div>
+  </section>
+  <section class="login-form">
+    <form method="post" action="/login" class="stack" novalidate>
+      <div class="form-head">
+        <span class="form-icon"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><ellipse cx="16" cy="21" rx="7" ry="6"/><circle cx="7" cy="13" r="3"/><circle cx="12.5" cy="7.5" r="3"/><circle cx="19.5" cy="7.5" r="3"/><circle cx="25" cy="13" r="3"/></svg></span>
+        <h2>Tekrar hoş geldiniz</h2>
+        <p class="muted">Barınak personeli ve sahiplenme adayları aynı ekrandan giriş yapar.</p>
+      </div>
+      <%- include('partials/flash') %>
+      <label>E-posta
+        <input type="email" name="email" value="<%= email %>" required autofocus autocomplete="username" placeholder="ornek@eposta.com">
+      </label>
+      <label>Şifre
+        <span class="password">
+          <input type="password" name="password" required autocomplete="current-password" placeholder="••••••••" id="password">
+          <button type="button" class="reveal" aria-label="Şifreyi göster" aria-pressed="false" data-reveal="password">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </span>
+      </label>
+      <button class="btn btn-primary btn-lg">Giriş yap</button>
+    </form>
+  </section>
+</div>
+<script type="importmap">{ "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three-addons/" } }</script>
+<script type="module" src="/js/mascot-glb.js"></script>
+<script>
+  document.querySelectorAll('[data-reveal]').forEach((b) => b.addEventListener('click', () => {
+    const input = document.getElementById(b.dataset.reveal);
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    b.setAttribute('aria-pressed', String(show));
+    b.setAttribute('aria-label', show ? 'Şifreyi gizle' : 'Şifreyi göster');
+  }));
+</script>
+<%- include('partials/footer') %>

@@ -1,0 +1,15 @@
+<%- include('../partials/header') %>
+<h1>Barınak raporu</h1>
+<form method="get" class="card inline-form">
+  <label>Barınak
+    <select name="shelter_id" required>
+      <option value="">Seçin</option>
+      <% for (const s of shelters) { %>
+        <option value="<%= s.shelter_id %>" <%= shelterId === s.shelter_id ? 'selected' : '' %>><%= s.name %> (<%= s.city %>)</option>
+      <% } %>
+    </select>
+  </label>
+  <button class="btn btn-primary">Raporu getir</button>
+</form>
+<% if (result) { %><%- include('../partials/result-table', { result }) %><% } %>
+<%- include('../partials/footer') %>
