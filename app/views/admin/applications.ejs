@@ -1,13 +1,15 @@
 <%- include('../partials/header') %>
-<div class="page-head">
-  <h1>Başvurular</h1>
+<section class="banner">
+  <div><span class="pill"><%= applications.length %> başvuru listeleniyor</span>
+  <h1><em>Başvurular</em></h1>
+  <p>Adayların başvurularını inceleyip onaylar ya da reddedersin.</p></div>
   <nav class="tabs">
     <a href="/admin/applications" class="<%= !status ? 'active' : '' %>">Tümü</a>
     <% for (const s of ['pending', 'approved', 'rejected']) { %>
       <a href="?status=<%= s %>" class="<%= status === s ? 'active' : '' %>"><%= labels.status[s] %></a>
     <% } %>
   </nav>
-</div>
+</section>
 <% if (!applications.length) { %><p class="empty">Başvuru yok.</p><% } else { %>
 <div class="table-wrap">
 <table>

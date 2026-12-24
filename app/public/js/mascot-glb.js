@@ -75,6 +75,9 @@ async function start(el) {
   controls.rotateSpeed = 0.8;
   controls.minPolarAngle = Math.PI * 0.3;
   controls.maxPolarAngle = Math.PI * 0.55;
+  // OrbitControls claims every touch; let vertical swipes scroll the page on phones
+  // and keep sideways drags for turning the puppy.
+  renderer.domElement.style.touchAction = 'pan-y';
 
   const resize = () => {
     const { width, height } = el.getBoundingClientRect();

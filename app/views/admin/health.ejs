@@ -1,8 +1,10 @@
 <%- include('../partials/header') %>
-<div class="page-head">
-  <h1><%= animal.name %> <small class="muted">#<%= animal.animal_id %> · <%= animal.species %> · <%= animal.age %> yaş</small></h1>
-  <a class="btn btn-ghost" href="/admin/animals">← Hayvanlar</a>
-</div>
+<section class="banner">
+  <div><span class="pill">#<%= animal.animal_id %> · <%= animal.species %> · <%= animal.age %> yaş</span>
+  <h1><em><%= animal.name %></em></h1>
+  <p>Sağlık kayıtlarını güncelle ya da yeni kayıt ekle.</p></div>
+  <div class="hero-actions"><a class="btn btn-outline-light" href="/admin/animals">← Hayvanlar</a></div>
+</section>
 <div class="grid two">
   <section>
     <h2>Sağlık kayıtları</h2>

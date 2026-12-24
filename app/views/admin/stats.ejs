@@ -1,7 +1,10 @@
 <%- include('../partials/header') %>
-<h1>Sahiplenme istatistikleri</h1>
-<p class="muted">Tür bazında sahiplenme sayısı ve barınakta ortalama bekleme süresi.</p>
-<form method="get" class="card inline-form">
+<section class="banner has-form">
+  <div><span class="pill">Tür bazında</span>
+  <h1>Sahiplenme <em>istatistikleri</em></h1>
+  <p>Tür bazında sahiplenme sayısı ve barınakta ortalama bekleme süresi.</p></div>
+</section>
+<form method="get" class="card inline-form banner-form">
   <label>En az sahiplenme sayısı <input type="number" name="min" min="1" value="<%= minAdoptions %>" required></label>
   <button class="btn btn-primary">Uygula</button>
 </form>

@@ -1,7 +1,10 @@
 <%- include('../partials/header') %>
-<h1>Bana önerilenler</h1>
-<p class="muted">Tercihlerinize göre size en uygun hayvanlar puanlanarak sıralanır.</p>
-<form method="get" class="card inline-form">
+<section class="banner has-form">
+  <div><span class="pill">Sana özel sıralama</span>
+  <h1>Bana <em>önerilenler</em></h1>
+  <p>Tercihlerinize göre size en uygun hayvanlar puanlanarak sıralanır.</p></div>
+</section>
+<form method="get" class="card inline-form banner-form">
   <label>Tür
     <select name="species_id" required>
       <option value="">Seçin</option>
