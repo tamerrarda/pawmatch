@@ -1,0 +1,86 @@
+// Candidate (adopter) screens.
+import { Router } from 'express';
+import * as q from '../queries.js';
+import { flash } from '../flash.js';
+import { requireRole } from './auth.js';
+import { page, action, intField, textField, ValidationError } from '../http.js';
+
+export const candidateRouter = Router();
+candidateRouter.use(requireRole('candidate'));
+
+// Req 6 (view) and Req 5 + 7 (search by species and age range, uses the index).
+candidateRouter.get('/animals', page(async (req, res) => {
+  const { species_id, min_age, max_age } = req.query;
+  const searching = Boolean(species_id);
+  let error = null;
+  let params = null;
+  if (searching) {
+    try {
+      const minAge = intField(min_age || '0', 'En küçük yaş', { min: 0, max: 40 });
+      const maxAge = intField(max_age || '40', 'En büyük yaş', { min: 0, max: 40 });
+      if (minAge > maxAge) throw new ValidationError('En küçük yaş, en büyük yaştan fazla olamaz.');
+      params = [intField(species_id, 'Tür', { min: 1 }), minAge, maxAge];
+    } catch (err) {
+      if (!(err instanceof ValidationError)) throw err;
+      error = err.message;
+    }
+  }
+  const [species, animals] = await req.db(async (c) => [
+    (await c.query(q.LIST_SPECIES)).rows,
+    params
+      ? (await c.query(q.SEARCH_ANIMALS, params)).rows
+      : error ? [] : (await c.query(q.ADOPTABLE_ANIMALS)).rows,
+  ]);
+  if (error) res.locals.flash.push({ type: 'error', text: error });
+  res.render('candidate/animals', {
+    title: searching ? 'Arama sonuçları' : 'Sahiplenilebilir dostlar',
+    species, animals, searching, query: { species_id, min_age, max_age },
+  });
+}));
+
+// Req 11a
+candidateRouter.get('/recommendations', page(async (req, res) => {
+  const { species_id, max_age } = req.query;
+  let result = null;
+  const species = await req.db(async (c) => {
+    const list = (await c.query(q.LIST_SPECIES)).rows;
+    if (species_id) {
+      const sid = Number.parseInt(species_id, 10);
+      const age = Number.parseInt(max_age, 10);
+      if (sid > 0 && age >= 0) {
+        result = await c.query(q.RECOMMEND_ANIMALS, [req.session.user.id, sid, age]);
+      } else {
+        res.locals.flash.push({ type: 'error', text: 'Tür ve en büyük yaş seçin.' });
+      }
+    }
+    return list;
+  });
+  res.render('candidate/recommendations', {
+    title: 'Bana önerilenler', species, result, query: { species_id, max_age },
+  });
+}));
+
+// Req 4 (insert). user_id always comes from the session, never from the form.
+candidateRouter.post('/applications', action(async (req, res) => {
+  const animalId = intField(req.body.animal_id, 'Hayvan', { min: 1 });
+  const note = textField(req.body.note, 'Not', { maxLength: 500, optional: true });
+  const id = await req.db(async (c) =>
+    (await c.query(q.APPLY, [req.session.user.id, animalId, note])).rows[0].application_id);
+  flash(req, 'success', `Başvurunuz alındı (başvuru no #${id}).`);
+  res.redirect('/applications');
+}));
+
+// Req 4 (delete): only the owner's pending applications.
+candidateRouter.post('/applications/:id/withdraw', action(async (req, res) => {
+  const id = intField(req.params.id, 'Başvuru', { min: 1 });
+  const { rowCount } = await req.db((c) => c.query(q.WITHDRAW_APPLICATION, [id, req.session.user.id]));
+  if (rowCount) flash(req, 'success', 'Başvurunuz geri çekildi.');
+  else flash(req, 'error', 'Yalnızca bekleyen başvurular geri çekilebilir.');
+  res.redirect('/applications');
+}));
+
+// Req 11c
+candidateRouter.get('/applications', page(async (req, res) => {
+  const result = await req.db((c) => c.query(q.APPLICATION_HISTORY, [req.session.user.id]));
+  res.render('candidate/applications', { title: 'Başvurularım', result });
+}));
