@@ -1,9 +1,10 @@
 <%- include('../partials/header') %>
-<div class="page-head">
-  <div><p class="muted eyebrow"><%= new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' }) %></p>
-  <h1>Hoş geldin, <%= user.name.split(' ')[0] %></h1></div>
-  <a class="btn btn-primary" href="/admin/animals/new">+ Hayvan ekle</a>
-</div>
+<section class="banner">
+  <div><span class="pill"><%= new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' }) %></span>
+  <h1>Hoş geldin, <em><%= user.name.split(' ')[0] %></em></h1>
+  <p>Başvuruları, hayvanları ve barınak doluluğunu buradan yönetirsin.</p></div>
+  <div class="hero-actions"><a class="btn btn-light" href="/admin/animals/new">+ Hayvan ekle</a><a class="btn btn-outline-light" href="/admin/applications?status=pending">Bekleyenler</a></div>
+</section>
 <div class="grid stats">
   <div class="card stat">
     <span class="stat-label">Bekleyen başvuru</span>
@@ -25,7 +26,7 @@
 <h2>Barınak doluluk oranları</h2>
 <div class="grid shelters">
   <% for (const s of shelters) { const pct = Number(s.occupancy_pct); %>
-  <div class="card">
+  <div class="card shelter-card">
     <div class="row-between"><strong><%= s.name %></strong><span class="muted"><%= s.city %></span></div>
     <div class="meter" role="meter" aria-valuenow="<%= pct %>" aria-valuemin="0" aria-valuemax="100">
       <span style="width: <%= Math.min(pct, 100) %>%" class="<%= pct >= 90 ? 'hot' : pct >= 70 ? 'warm' : '' %>"></span>

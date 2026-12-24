@@ -1,8 +1,10 @@
 <%- include('../partials/header') %>
-<div class="page-head">
-  <h1>Başvurularım</h1>
-  <a class="btn btn-primary" href="/animals">Dostlara göz at</a>
-</div>
+<section class="banner">
+  <div><span class="pill"><%= result.rows.length %> başvuru</span>
+  <h1><em>Başvurularım</em></h1>
+  <p>Gönderdiğin başvuruların durumunu buradan takip edersin.</p></div>
+  <div class="hero-actions"><a class="btn btn-light" href="/animals">Dostlara göz at</a></div>
+</section>
 <% if (!result.rows.length) { %>
   <p class="empty">Henüz başvurunuz yok.</p>
 <% } else { %>

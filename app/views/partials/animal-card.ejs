@@ -1,10 +1,21 @@
+<%
+  const speciesName = animal.species_name ?? animal.species;
+  const emoji = { 'Kedi': '🐱', 'Köpek': '🐶', 'Kuş': '🐦', 'Tavşan': '🐰', 'Balık': '🐟', 'Hamster': '🐹', 'Kaplumbağa': '🐢' }[speciesName];
+%>
 <article class="card animal-card">
-  <div class="animal-photo" aria-hidden="true"><svg width="64" height="64" viewBox="0 0 32 32" fill="currentColor"><ellipse cx="16" cy="21" rx="7" ry="6"/><circle cx="7" cy="13" r="3"/><circle cx="12.5" cy="7.5" r="3"/><circle cx="19.5" cy="7.5" r="3"/><circle cx="25" cy="13" r="3"/></svg><span class="species-chip"><%= animal.species_name ?? animal.species %></span></div>
-  <h3><%= animal.name %></h3>
-  <p class="meta">
-    <%= animal.species_name ?? animal.species %> · <%= animal.age %> yaş<% if (animal.gender) { %> · <%= labels.gender[animal.gender] ?? animal.gender %><% } %>
-  </p>
-  <% if (animal.shelter_name) { %><p class="meta"><%= animal.shelter_name %><% if (animal.city) { %>, <%= animal.city %><% } %></p><% } %>
+  <div class="animal-photo" aria-hidden="true">
+    <span class="species-chip"><%= speciesName %></span>
+    <% if (emoji) { %><span><%= emoji %></span><% } else { %><svg class="paw" width="64" height="64" viewBox="0 0 32 32" fill="currentColor"><ellipse cx="16" cy="21" rx="7" ry="6"/><circle cx="7" cy="13" r="3"/><circle cx="12.5" cy="7.5" r="3"/><circle cx="19.5" cy="7.5" r="3"/><circle cx="25" cy="13" r="3"/></svg><% } %>
+  </div>
+  <div class="animal-body">
+    <h3><%= animal.name %></h3>
+    <div class="tags">
+      <span><%= speciesName %></span><span><%= animal.age %> yaş</span><% if (animal.gender) { %><span><%= labels.gender[animal.gender] ?? animal.gender %></span><% } %>
+    </div>
+    <% if (animal.shelter_name) { %>
+      <p class="loc"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg><%= animal.shelter_name %><% if (animal.city) { %>, <%= animal.city %><% } %></p>
+    <% } %>
+  </div>
   <details>
     <summary class="btn btn-primary">Sahiplenmek istiyorum</summary>
     <form method="post" action="/applications" class="stack">

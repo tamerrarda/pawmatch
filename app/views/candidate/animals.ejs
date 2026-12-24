@@ -1,26 +1,66 @@
 <%- include('../partials/header') %>
 <section class="hero">
-  <h1><%= title %></h1>
-  <form method="get" action="/animals" class="search">
-    <label>Tür
-      <select name="species_id" required>
-        <option value="">Seçin</option>
-        <% for (const s of species) { %>
-          <option value="<%= s.species_id %>" <%= String(s.species_id) === query.species_id ? 'selected' : '' %>><%= s.name %></option>
-        <% } %>
-      </select>
-    </label>
-    <label>Yaş (en az) <input type="number" name="min_age" min="0" max="40" value="<%= query.min_age ?? '' %>" placeholder="0"></label>
-    <label>Yaş (en çok) <input type="number" name="max_age" min="0" max="40" value="<%= query.max_age ?? '' %>" placeholder="40"></label>
+  <div class="hero-copy">
+    <span class="pill"><%= searching ? `${animals.length} dost aramana uyuyor` : `${animals.length} dost yuva bekliyor` %></span>
+    <h1>Yeni en iyi <em>dostunla</em> tanış.</h1>
+    <p>Barınaklardaki dostlarımıza göz at, sana en uygun olanları gör ve sahiplenme başvurunu birkaç adımda yap.</p>
+    <div class="hero-actions">
+      <a class="btn btn-light" href="#dostlar">Dostları gör</a>
+      <a class="btn btn-outline-light" href="/recommendations">Bana öner</a>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="float float-1"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><div><strong><%= animals.length %></strong><span><%= searching ? 'sonuç' : 'yuva bekleyen dost' %></span></div></div>
+    <div class="float float-2"><span class="ic"><svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><ellipse cx="16" cy="21" rx="7" ry="6"/><circle cx="7" cy="13" r="3"/><circle cx="12.5" cy="7.5" r="3"/><circle cx="19.5" cy="7.5" r="3"/><circle cx="25" cy="13" r="3"/></svg></span><div><strong><%= species.length %></strong><span>farklı tür</span></div></div>
+    <div class="mascot" data-mascot role="img" aria-label="Sürükleyerek 360 derece çevrilebilen golden retriever yavrusu"><img src="/img/mascot-dog.png" alt="" width="836" height="919" draggable="false"></div>
+    <p class="mascot-hint">Sürükleyerek 360° çevir</p>
+  </div>
+</section>
+
+<form method="get" action="/animals" class="search">
+  <label>Tür
+    <select name="species_id" required>
+      <option value="">Seçin</option>
+      <% for (const s of species) { %>
+        <option value="<%= s.species_id %>" <%= String(s.species_id) === query.species_id ? 'selected' : '' %>><%= s.name %></option>
+      <% } %>
+    </select>
+  </label>
+  <label>Yaş (en az) <input type="number" name="min_age" min="0" max="40" inputmode="numeric" value="<%= query.min_age ?? '' %>" placeholder="0"></label>
+  <label>Yaş (en çok) <input type="number" name="max_age" min="0" max="40" inputmode="numeric" value="<%= query.max_age ?? '' %>" placeholder="40"></label>
+  <div class="search-actions">
     <button class="btn btn-primary">Ara</button>
     <% if (searching) { %><a class="btn btn-ghost" href="/animals">Temizle</a><% } %>
-  </form>
+  </div>
+</form>
+
+<section class="section" id="dostlar">
+  <div class="sec-head">
+    <div><h2><%= searching ? 'Arama sonuçları' : 'Yuva bekleyen dostlar' %></h2><p><%= animals.length %> dost listeleniyor</p></div>
+    <nav class="chips" aria-label="Türe göre süz">
+      <a class="chip <%= !query.species_id ? 'active' : '' %>" href="/animals#dostlar">Tümü</a>
+      <% for (const s of species) { %>
+        <a class="chip <%= String(s.species_id) === query.species_id ? 'active' : '' %>" href="/animals?species_id=<%= s.species_id %>#dostlar"><%= s.name %></a>
+      <% } %>
+    </nav>
+  </div>
+  <% if (!animals.length) { %>
+    <p class="empty">Bu kriterlere uyan hayvan yok. Yaş aralığını genişletmeyi deneyin.</p>
+  <% } %>
+  <div class="grid cards">
+    <% for (const animal of animals) { %><%- include('../partials/animal-card', { animal }) %><% } %>
+  </div>
 </section>
-<p class="muted"><%= animals.length %> dost listeleniyor</p>
-<% if (!animals.length) { %>
-  <p class="empty">Bu kriterlere uyan hayvan yok. Yaş aralığını genişletmeyi deneyin.</p>
-<% } %>
-<div class="grid cards">
-  <% for (const animal of animals) { %><%- include('../partials/animal-card', { animal }) %><% } %>
-</div>
+
+<section class="section">
+  <div class="sec-head"><div><h2>Sahiplenme 4 adımda</h2><p>Başvurundan yuvaya kadar her adımı buradan takip edersin.</p></div></div>
+  <div class="steps">
+    <div class="step"><span class="n">1</span><h3>Keşfet</h3><p>Türe ve yaşa göre ara, sana önerilen dostlara bak.</p></div>
+    <div class="step hl"><span class="n">2</span><h3>Başvur</h3><p>Beğendiğin dost için kısa bir notla başvurunu gönder.</p></div>
+    <div class="step"><span class="n">3</span><h3>Onay</h3><p>Barınak personeli başvurunu inceler, sonucu Başvurularım'da görürsün.</p></div>
+    <div class="step"><span class="n">4</span><h3>Yuva</h3><p>Onaylanınca dostun yeni evine gelir, barınak doluluğu güncellenir.</p></div>
+  </div>
+</section>
+<script type="importmap">{ "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three-addons/" } }</script>
+<script type="module" src="/js/mascot-glb.js?v=7"></script>
 <%- include('../partials/footer') %>
