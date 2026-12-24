@@ -1,0 +1,3 @@
+node_modules/
+# Local-only mock database (the real SQL lives in ../sql/)
+dev/

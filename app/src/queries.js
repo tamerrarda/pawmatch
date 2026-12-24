@@ -1,0 +1,133 @@
+// Every SQL statement the interface runs, in one place.
+// Section A mirrors ekip/API_CONTRACT.md word for word.
+// Section B lists supporting queries the screens need but the contract does not
+// cover yet; they must be added to API_CONTRACT.md at the first meeting.
+
+// ---------- A. Contract (ekip/API_CONTRACT.md) ----------
+
+// Req 13: login, run as pawmatch_app before SET ROLE.
+// full_name is an addition to the contract (shown in the top bar).
+export const LOGIN = `
+  SELECT user_id, full_name, role, password_hash
+  FROM app_user WHERE email = $1`;
+
+// Admin
+// Req 4, 8, 12-T2: animal_id comes from animal_id_seq.
+export const ADD_ANIMAL = `
+  INSERT INTO animal (name, species_id, shelter_id, age, gender, intake_date)
+  VALUES ($1, $2, $3, $4, $5, $6) RETURNING animal_id`;
+
+// Req 4, 3, 12-T2: RESTRICT error if the animal has applications.
+export const DELETE_ANIMAL = `DELETE FROM animal WHERE animal_id = $1`;
+
+// Req 4, 12-T1
+export const DECIDE_APPLICATION = `
+  UPDATE application SET status = $2, decided_at = now()
+  WHERE application_id = $1`;
+
+// Req 4
+export const ADD_HEALTH_RECORD = `
+  INSERT INTO health_record (animal_id, record_no, record_date, description, vet_name)
+  VALUES ($1, (SELECT COALESCE(MAX(record_no), 0) + 1 FROM health_record WHERE animal_id = $1), $2, $3, $4)`;
+
+export const UPDATE_HEALTH_RECORD = `
+  UPDATE health_record SET description = $3
+  WHERE animal_id = $1 AND record_no = $2`;
+
+// Req 9: adoptable animals that have not had vaccine $1 (EXCEPT).
+// TODO(Baran Arçeken): replace with the final query from sql/03_views_queries.sql.
+export const MISSING_VACCINE = `
+  SELECT a.animal_id, a.name, s.name AS species, a.age
+  FROM animal a JOIN species s ON s.species_id = a.species_id
+  WHERE a.status = 'in_shelter'
+  EXCEPT
+  SELECT a.animal_id, a.name, s.name AS species, a.age
+  FROM animal a
+  JOIN species s ON s.species_id = a.species_id
+  JOIN animal_vaccine av ON av.animal_id = a.animal_id
+  WHERE av.vaccine_id = $1
+  ORDER BY animal_id`;
+
+// Req 10: adoptions per species with average wait, HAVING COUNT(*) >= $1.
+// TODO(Baran Arçeken): replace with the final query from sql/03_views_queries.sql.
+export const SPECIES_STATS = `
+  SELECT s.name AS species,
+         COUNT(*) AS adoptions,
+         ROUND(AVG(ad.adopted_at::date - a.intake_date), 1) AS avg_wait_days
+  FROM adoption ad
+  JOIN application ap ON ap.application_id = ad.application_id
+  JOIN animal a ON a.animal_id = ap.animal_id
+  JOIN species s ON s.species_id = a.species_id
+  GROUP BY s.name
+  HAVING COUNT(*) >= $1
+  ORDER BY adoptions DESC`;
+
+// Req 11b
+export const SHELTER_REPORT = `SELECT * FROM fn_shelter_report($1)`;
+
+// Candidate
+// Req 6
+export const ADOPTABLE_ANIMALS = `SELECT * FROM v_adoptable_animals`;
+
+// Req 5, 7: uses idx_animal_species_age.
+export const SEARCH_ANIMALS = `
+  SELECT * FROM v_adoptable_animals
+  WHERE species_id = $1 AND age BETWEEN $2 AND $3`;
+
+// Req 11a: (user_id, species_id, max_age)
+export const RECOMMEND_ANIMALS = `SELECT * FROM fn_recommend_animals($1, $2, $3)`;
+
+// Req 4
+export const APPLY = `
+  INSERT INTO application (user_id, animal_id, note)
+  VALUES ($1, $2, $3) RETURNING application_id`;
+
+// Req 4
+export const WITHDRAW_APPLICATION = `
+  DELETE FROM application
+  WHERE application_id = $1 AND user_id = $2 AND status = 'pending'`;
+
+// Req 11c
+export const APPLICATION_HISTORY = `SELECT * FROM fn_user_application_history($1)`;
+
+// ---------- B. Supporting queries (to be added to the contract) ----------
+
+export const LIST_SPECIES = `SELECT species_id, name FROM species ORDER BY name`;
+
+export const LIST_SHELTERS = `
+  SELECT shelter_id, name, city, capacity, current_count,
+         ROUND(100.0 * current_count / capacity, 1) AS occupancy_pct
+  FROM shelter ORDER BY name`;
+
+export const LIST_VACCINES = `SELECT vaccine_id, name, is_mandatory FROM vaccine ORDER BY name`;
+
+export const COUNT_ANIMALS = `SELECT COUNT(*)::int AS total FROM animal`;
+
+export const LIST_ANIMALS = `
+  SELECT a.animal_id, a.name, s.name AS species, sh.name AS shelter,
+         a.age, a.gender, a.status, a.intake_date
+  FROM animal a
+  JOIN species s ON s.species_id = a.species_id
+  JOIN shelter sh ON sh.shelter_id = a.shelter_id
+  ORDER BY a.animal_id DESC
+  LIMIT $1 OFFSET $2`;
+
+export const GET_ANIMAL = `
+  SELECT a.animal_id, a.name, s.name AS species, a.age, a.status
+  FROM animal a JOIN species s ON s.species_id = a.species_id
+  WHERE a.animal_id = $1`;
+
+export const LIST_HEALTH_RECORDS = `
+  SELECT record_no, record_date, description, vet_name
+  FROM health_record WHERE animal_id = $1 ORDER BY record_no DESC`;
+
+export const LIST_APPLICATIONS = `
+  SELECT ap.application_id, ap.status, ap.applied_at, ap.decided_at, ap.note,
+         u.full_name AS applicant, a.animal_id, a.name AS animal
+  FROM application ap
+  JOIN app_user u ON u.user_id = ap.user_id
+  JOIN animal a ON a.animal_id = ap.animal_id
+  WHERE ($1::text IS NULL OR ap.status = $1)
+  ORDER BY (ap.status = 'pending') DESC, ap.applied_at DESC`;
+
+export const COUNT_PENDING = `SELECT COUNT(*)::int AS total FROM application WHERE status = 'pending'`;

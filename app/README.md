@@ -1,0 +1,38 @@
+# PawMatch arayüzü (`app/`)
+
+Node.js + Express + EJS. Veritabanına `pg` (node-postgres) ile parametreli ham SQL gönderir; ORM yoktur.
+
+## Kurulum
+1. Node.js 20+ ve PostgreSQL 16+ kurulu olmalı.
+2. Veritabanını kökteki README'ye göre kurun (`sql/0*.sql`).
+3. Kökte `.env.example`'ı `.env` olarak kopyalayın, bilgileri doldurun ve şunları ekleyin:
+   ```
+   SESSION_SECRET=<uzun rastgele bir metin>
+   PORT=3000
+   ```
+4. Çalıştırın:
+   ```sh
+   cd app
+   npm install
+   npm start        # ya da geliştirirken: npm run dev
+   ```
+5. Tarayıcıda `http://localhost:3000` adresini açın.
+
+## Nasıl çalışır
+- **Roller (madde 13):** Uygulama `pawmatch_app` ile bağlanır. Girişten sonra her istek havuzdan kendi bağlantısını alır, `SET ROLE admin_role` ya da `SET ROLE candidate_role` çalıştırır ve iş bitince `RESET ROLE` yapar (`src/db.js`). Yetki farkını PostgreSQL uygular.
+- **Trigger mesajları (madde 12):** `RAISE NOTICE` mesajları yakalanır ve sayfada "Sistem bildirimi" olarak gösterilir. `RAISE EXCEPTION` ve kısıt ihlalleri Türkçe hata mesajına çevrilir (`src/pgErrors.js`).
+- **Sorgular:** Uygulamanın çalıştırdığı bütün SQL `src/queries.js` içinde durur. A bölümü `ekip/API_CONTRACT.md` ile birebir aynıdır.
+
+## Ekranlar
+| Rol | Ekran | Adres | Madde |
+|---|---|---|---|
+| Admin | Panel (barınak doluluğu) | `/admin` | – |
+| Admin | Hayvan listesi, ekleme, silme | `/admin/animals`, `/admin/animals/new` | 3, 4, 8, 12 |
+| Admin | Sağlık kaydı ekleme ve güncelleme | `/admin/animals/:id/health` | 4 |
+| Admin | Başvuru onay ve red | `/admin/applications` | 4, 12 |
+| Admin | Aşı takibi (EXCEPT) | `/admin/vaccines` | 9 |
+| Admin | İstatistik (HAVING) | `/admin/stats` | 10 |
+| Admin | Barınak raporu | `/admin/shelter-report` | 11 |
+| Aday | Sahiplenilebilir hayvanlar ve arama | `/animals` | 5, 6, 7 |
+| Aday | Öneriler | `/recommendations` | 11 |
+| Aday | Başvuru yapma, geri çekme, geçmiş | `/applications` | 4, 11 |
