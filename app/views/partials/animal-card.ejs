@@ -1,0 +1,18 @@
+<article class="card animal-card">
+  <div class="animal-photo" aria-hidden="true"><svg width="64" height="64" viewBox="0 0 32 32" fill="currentColor"><ellipse cx="16" cy="21" rx="7" ry="6"/><circle cx="7" cy="13" r="3"/><circle cx="12.5" cy="7.5" r="3"/><circle cx="19.5" cy="7.5" r="3"/><circle cx="25" cy="13" r="3"/></svg><span class="species-chip"><%= animal.species_name ?? animal.species %></span></div>
+  <h3><%= animal.name %></h3>
+  <p class="meta">
+    <%= animal.species_name ?? animal.species %> · <%= animal.age %> yaş<% if (animal.gender) { %> · <%= labels.gender[animal.gender] ?? animal.gender %><% } %>
+  </p>
+  <% if (animal.shelter_name) { %><p class="meta"><%= animal.shelter_name %><% if (animal.city) { %>, <%= animal.city %><% } %></p><% } %>
+  <details>
+    <summary class="btn btn-primary">Sahiplenmek istiyorum</summary>
+    <form method="post" action="/applications" class="stack">
+      <input type="hidden" name="animal_id" value="<%= animal.animal_id %>">
+      <label>Kısa bir not (isteğe bağlı)
+        <textarea name="note" maxlength="500" rows="3" placeholder="Evim, deneyimim, neden <%= animal.name %>…"></textarea>
+      </label>
+      <button class="btn btn-primary">Başvuruyu gönder</button>
+    </form>
+  </details>
+</article>

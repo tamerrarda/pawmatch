@@ -1,0 +1,29 @@
+<%- include('../partials/header') %>
+<h1>Hayvan ekle</h1>
+<form method="post" action="/admin/animals" class="card form-grid">
+  <label>Ad <input name="name" required maxlength="60"></label>
+  <label>Tür
+    <select name="species_id" required>
+      <option value="">Seçin</option>
+      <% for (const s of species) { %><option value="<%= s.species_id %>"><%= s.name %></option><% } %>
+    </select>
+  </label>
+  <label>Barınak
+    <select name="shelter_id" required>
+      <option value="">Seçin</option>
+      <% for (const s of shelters) { const full = s.current_count >= s.capacity; %>
+        <option value="<%= s.shelter_id %>"><%= s.name %> (<%= s.current_count %>/<%= s.capacity %>)<%= full ? ' · DOLU' : '' %></option>
+      <% } %>
+    </select>
+  </label>
+  <label>Yaş <input type="number" name="age" min="0" max="40" required></label>
+  <label>Cinsiyet
+    <select name="gender" required>
+      <option value="">Seçin</option><option value="female">Dişi</option><option value="male">Erkek</option>
+    </select>
+  </label>
+  <label>Kabul tarihi <input type="date" name="intake_date" required max="<%= new Date().toISOString().slice(0, 10) %>" value="<%= new Date().toISOString().slice(0, 10) %>"></label>
+  <p class="muted full">Numara otomatik atanır (sequence). Barınak doluysa kayıt reddedilir.</p>
+  <div class="full"><button class="btn btn-primary">Kaydet</button> <a class="btn btn-ghost" href="/admin/animals">Vazgeç</a></div>
+</form>
+<%- include('../partials/footer') %>

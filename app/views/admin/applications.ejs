@@ -1,0 +1,35 @@
+<%- include('../partials/header') %>
+<div class="page-head">
+  <h1>Başvurular</h1>
+  <nav class="tabs">
+    <a href="/admin/applications" class="<%= !status ? 'active' : '' %>">Tümü</a>
+    <% for (const s of ['pending', 'approved', 'rejected']) { %>
+      <a href="?status=<%= s %>" class="<%= status === s ? 'active' : '' %>"><%= labels.status[s] %></a>
+    <% } %>
+  </nav>
+</div>
+<% if (!applications.length) { %><p class="empty">Başvuru yok.</p><% } else { %>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>No</th><th>Aday</th><th>Hayvan</th><th>Tarih</th><th>Not</th><th>Durum</th><th></th></tr></thead>
+  <tbody>
+  <% for (const a of applications) { %>
+    <tr>
+      <td>#<%= a.application_id %></td><td><%= a.applicant %></td><td><%= a.animal %> <small class="muted">#<%= a.animal_id %></small></td>
+      <td><%= labels.format(a.applied_at) %></td><td class="note"><%= a.note ?? '–' %></td>
+      <td><span class="badge badge-<%= a.status %>"><%= labels.status[a.status] %></span></td>
+      <td class="actions">
+        <% if (a.status === 'pending') { %>
+        <form method="post" action="/admin/applications/<%= a.application_id %>/decision">
+          <button name="decision" value="approved" class="btn btn-sm btn-success">Onayla</button>
+          <button name="decision" value="rejected" class="btn btn-sm btn-danger">Reddet</button>
+        </form>
+        <% } %>
+      </td>
+    </tr>
+  <% } %>
+  </tbody>
+</table>
+</div>
+<% } %>
+<%- include('../partials/footer') %>

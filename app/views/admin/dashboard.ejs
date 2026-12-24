@@ -1,0 +1,38 @@
+<%- include('../partials/header') %>
+<div class="page-head">
+  <div><p class="muted eyebrow"><%= new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' }) %></p>
+  <h1>Hoş geldin, <%= user.name.split(' ')[0] %></h1></div>
+  <a class="btn btn-primary" href="/admin/animals/new">+ Hayvan ekle</a>
+</div>
+<div class="grid stats">
+  <div class="card stat">
+    <span class="stat-label">Bekleyen başvuru</span>
+    <span class="stat-value accent"><%= pending %></span>
+    <a class="stat-link" href="/admin/applications?status=pending">İncele →</a>
+  </div>
+  <div class="card stat">
+    <span class="stat-label">Barınaktaki hayvan</span>
+    <span class="stat-value"><%= shelters.reduce((s, x) => s + x.current_count, 0) %></span>
+    <a class="stat-link" href="/admin/animals">Hayvanlar →</a>
+  </div>
+  <div class="card stat">
+    <span class="stat-label">Ortalama doluluk</span>
+    <% const cap = shelters.reduce((s, x) => s + x.capacity, 0); const cnt = shelters.reduce((s, x) => s + x.current_count, 0); %>
+    <span class="stat-value teal">%<%= cap ? Math.round(100 * cnt / cap) : 0 %></span>
+    <a class="stat-link" href="/admin/shelter-report">Barınak raporu →</a>
+  </div>
+</div>
+<h2>Barınak doluluk oranları</h2>
+<div class="grid shelters">
+  <% for (const s of shelters) { const pct = Number(s.occupancy_pct); %>
+  <div class="card">
+    <div class="row-between"><strong><%= s.name %></strong><span class="muted"><%= s.city %></span></div>
+    <div class="meter" role="meter" aria-valuenow="<%= pct %>" aria-valuemin="0" aria-valuemax="100">
+      <span style="width: <%= Math.min(pct, 100) %>%" class="<%= pct >= 90 ? 'hot' : pct >= 70 ? 'warm' : '' %>"></span>
+    </div>
+    <div class="row-between muted"><span><%= s.current_count %> / <%= s.capacity %></span><span>%<%= pct %></span></div>
+    <a href="/admin/shelter-report?shelter_id=<%= s.shelter_id %>">Raporu gör →</a>
+  </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

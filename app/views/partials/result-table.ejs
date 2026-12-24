@@ -1,0 +1,19 @@
+<%# Renders any query result. Column set comes from the SQL itself (functions, views). %>
+<% if (!result.rows.length) { %>
+  <p class="empty"><%= typeof emptyText !== 'undefined' ? emptyText : 'Kayıt bulunamadı.' %></p>
+<% } else { %>
+  <div class="table-wrap">
+  <table>
+    <thead><tr>
+      <% for (const f of result.fields) { %><th><%= labels.column[f.name] ?? f.name %></th><% } %>
+    </tr></thead>
+    <tbody>
+      <% for (const row of result.rows) { %><tr>
+        <% for (const f of result.fields) { const v = row[f.name]; %>
+          <td><% if (f.name === 'status') { %><span class="badge badge-<%= v %>"><%= labels.status[v] ?? v %></span><% } else { %><%= labels.format(v) %><% } %></td>
+        <% } %>
+      </tr><% } %>
+    </tbody>
+  </table>
+  </div>
+<% } %>

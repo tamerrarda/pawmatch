@@ -1,0 +1,17 @@
+<%- include('../partials/header') %>
+<h1>Bana önerilenler</h1>
+<p class="muted">Tercihlerinize göre size en uygun hayvanlar puanlanarak sıralanır.</p>
+<form method="get" class="card inline-form">
+  <label>Tür
+    <select name="species_id" required>
+      <option value="">Seçin</option>
+      <% for (const s of species) { %>
+        <option value="<%= s.species_id %>" <%= String(s.species_id) === query.species_id ? 'selected' : '' %>><%= s.name %></option>
+      <% } %>
+    </select>
+  </label>
+  <label>En büyük yaş <input type="number" name="max_age" min="0" max="40" value="<%= query.max_age ?? '' %>" required></label>
+  <button class="btn btn-primary">Öner</button>
+</form>
+<% if (result) { %><%- include('../partials/result-table', { result, emptyText: 'Bu tercihlere uygun öneri yok.' }) %><% } %>
+<%- include('../partials/footer') %>
