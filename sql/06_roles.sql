@@ -1,0 +1,49 @@
+-- PawMatch: database roles and privileges (Req 13). Run last.
+-- The application connects as pawmatch_app and switches to admin_role or
+-- candidate_role with SET ROLE after login, so PostgreSQL enforces the
+-- difference between the two profiles.
+-- Functions and triggers run with the caller's privileges, so each role also
+-- gets what they read and write.
+SET client_encoding = 'UTF8';
+
+-- Roles belong to the server, not the database: they survive dropdb.
+-- Change the password after the first run and put it in .env:
+--   ALTER ROLE pawmatch_app PASSWORD '...';
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'admin_role') THEN
+    CREATE ROLE admin_role;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'candidate_role') THEN
+    CREATE ROLE candidate_role;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'pawmatch_app') THEN
+    CREATE ROLE pawmatch_app LOGIN PASSWORD 'change_me';
+  END IF;
+END;
+$$;
+
+-- Start clean, so a privilege removed from this file is also removed on a rerun.
+REVOKE ALL ON ALL TABLES IN SCHEMA public FROM admin_role, candidate_role, pawmatch_app;
+REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM admin_role, candidate_role, pawmatch_app;
+
+
+-- Req 13: the login user. INHERIT FALSE: it has no privileges of the two roles
+-- until it runs SET ROLE. Before login it can only read app_user.
+GRANT admin_role, candidate_role TO pawmatch_app WITH INHERIT FALSE;
+GRANT SELECT ON app_user TO pawmatch_app;
+
+
+-- Req 13: shelter staff.
+GRANT SELECT, INSERT, UPDATE, DELETE ON animal TO admin_role;
+GRANT USAGE ON SEQUENCE animal_id_seq TO admin_role;          -- nextval on insert
+GRANT SELECT, UPDATE ON shelter, application TO admin_role;
+GRANT SELECT, INSERT ON adoption TO admin_role;
+GRANT SELECT, INSERT, UPDATE ON health_record TO admin_role;
+GRANT SELECT ON species, vaccine, animal_vaccine TO admin_role;
+GRANT SELECT (user_id, full_name) ON app_user TO admin_role;  -- not password_hash
+
+
+-- Req 13: adoption candidates.
+GRANT SELECT ON v_adoptable_animals, animal, species, shelter, vaccine, animal_vaccine TO candidate_role;
+GRANT SELECT, INSERT, DELETE ON application TO candidate_role;
