@@ -49,7 +49,7 @@ Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satır
 - [ ] Her sahiplenme sonrası doluluk oranı ve sahiplenme istatistikleri güncellenir.
 
 ## Rapor (PDF)
-- [ ] ER diyagramı (ders notasyonu)
+- [ ] ER diyagramı (ders notasyonu) · `ekip/rapor/er-diyagrami.drawio` ve `.png` · Tamer · *hazır, ekibin onayını bekliyor*
 - [ ] Her tablonun ekran görüntüsü
 - [ ] Madde 1–13 için kod blokları (+ ilgili arayüz ekran görüntüsü)
 
