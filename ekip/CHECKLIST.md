@@ -5,6 +5,11 @@
 ## Açık işler (kişi bazında)
 Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satırı sil. Ayrıntılar `ekip/API_CONTRACT.md`'de.
 
+**Sıra:** Tamer `01_schema.sql` → Baran Arçeken `02_seed.sql`, `03_views_queries.sql` → Tamer `06_roles.sql` → tam test ve ekran görüntüleri.
+- Baran Arçeken şemayı beklemeden `PLAN.md`'deki tablolara göre yazmaya başlayabilir.
+- Yunus'un aşağıdaki işleri kimseyi beklemiyor. Ekran görüntüleri onlardan sonra alınmalı, yoksa tablolarda ham sütun adları görünür.
+- `04_functions.sql` ve `05_triggers.sql` hazır, ama yalnızca `PLAN.md`'ye göre yazılmış geçici bir şemayla test edildi. `01_schema.sql` gelene kadar `05_triggers.sql` boş veritabanında hata verir.
+
 ### Tamer
 - [ ] `01_schema.sql`: herkesin önünü açan ilk iş. Sütun uzunlukları, varsayılan değerler ve `gender` değerleri için `API_CONTRACT.md` → "Şemadan beklenenler".
 - [ ] `01_schema.sql`: aynı adayın aynı hayvana iki kez başvurmasını şu an hiçbir kural engellemiyor. Öneri: `CREATE UNIQUE INDEX ... ON application (user_id, animal_id) WHERE status = 'pending';`. Testler bu kuralla da geçiyor.

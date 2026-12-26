@@ -53,13 +53,16 @@ sql/01_schema.sql  sql/02_seed.sql  sql/03_views_queries.sql  sql/04_functions.s
 - Uygulama kodu, değişkenler ve yorumlar İngilizce.
 
 ## 5. Git akışı
+- İşe başlarken güncel `main`'den yeni branch aç: `git switch main && git pull && git switch -c feat/<isim>-<konu>`.
 - Branch: `feat/<isim>-<konu>` (ör. `feat/baran-aktan-triggers`). Küçük, sık commit.
 - Commit mesajı İngilizce, emir kipinde: `Add adoption approval trigger`. Co-Authored-By satırı yok.
 - PR açmadan önce: SQL testini (bu rehberin 3. bölümü) çalıştır, `ekip/CHECKLIST.md`'yi güncelle.
 - PR'ı en az 1 kişi onaylar, sonra `main`'e merge edilir. `main`'e doğrudan push yok.
+- İşin `main`'e merge edilince gruba haber ver; başkaları onu bekliyor olabilir.
 
 ## 6. Agent'a nasıl iş verilir
-- Göreve başlarken: "ekip/AGENT_GUIDE.md, ekip/PLAN.md ve ekip/CHECKLIST.md'yi oku; benim görevim <X>."
+- Göreve başlarken: "ekip/AGENT_GUIDE.md, ekip/PLAN.md, ekip/CHECKLIST.md ve ekip/API_CONTRACT.md'yi oku; ben <isim>, görevim <X>."
 - Agent duyuru şartıyla çelişen bir şey önerirse `ekip/REQUIREMENTS.md` kazanır. Plan değişikliği gerekiyorsa `ekip/PLAN.md` için PR açılır.
 - `ekip/API_CONTRACT.md`'deki imzalar sözleşmedir: değişiklik gerekiyorsa Yunus'a ve imzanın sahibine haber ver.
+- Tablo ve sütun adları `ekip/PLAN.md`'deki gibi kalır. Farklı bir ad gerekiyorsa önce gruba yaz: fonksiyonlar, trigger'lar, seed ve arayüz bu adlara bağlı.
 - Agent'tan commit istediğinde mesajın İngilizce olduğunu ve co-author satırı olmadığını kontrol et.
