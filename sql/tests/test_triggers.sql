@@ -12,6 +12,7 @@ DECLARE
   v_shelter INTEGER;
   v_user1   INTEGER;
   v_user2   INTEGER;
+  v_user3   INTEGER;
   v_animal  INTEGER;
   v_second  INTEGER;
   v_app1    INTEGER;
@@ -30,6 +31,8 @@ BEGIN
     VALUES ('Test Aday', 'test.aday@example.com', 'x', 'candidate') RETURNING user_id INTO v_user1;
   INSERT INTO app_user (full_name, email, password_hash, role)
     VALUES ('Test Aday 2', 'test.aday2@example.com', 'x', 'candidate') RETURNING user_id INTO v_user2;
+  INSERT INTO app_user (full_name, email, password_hash, role)
+    VALUES ('Test Aday 3', 'test.aday3@example.com', 'x', 'candidate') RETURNING user_id INTO v_user3;
 
   -- T2: inserting raises the count
   INSERT INTO animal (name, species_id, shelter_id, age, gender, intake_date)
@@ -103,7 +106,7 @@ BEGIN
   ASSERT v_message LIKE '%daha önce karara bağlanmış%', 'T1: a decision must be final';
 
   -- T1 negative: a late application for an adopted animal cannot be approved
-  INSERT INTO application (user_id, animal_id) VALUES (v_user2, v_animal) RETURNING application_id INTO v_late;
+  INSERT INTO application (user_id, animal_id) VALUES (v_user3, v_animal) RETURNING application_id INTO v_late;
   v_message := NULL;
   BEGIN
     UPDATE application SET status = 'approved', decided_at = now() WHERE application_id = v_late;
