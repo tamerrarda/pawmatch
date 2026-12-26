@@ -46,4 +46,7 @@ GRANT SELECT (user_id, full_name) ON app_user TO admin_role;  -- not password_ha
 
 -- Req 13: adoption candidates.
 GRANT SELECT ON v_adoptable_animals, animal, species, shelter, vaccine, animal_vaccine TO candidate_role;
-GRANT SELECT, INSERT, DELETE ON application TO candidate_role;
+GRANT SELECT, DELETE ON application TO candidate_role;
+-- Only these columns: status and decided_at keep their defaults, so a candidate
+-- cannot insert an application that is already approved.
+GRANT INSERT (user_id, animal_id, note) ON application TO candidate_role;

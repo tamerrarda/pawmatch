@@ -62,7 +62,7 @@ Kaynak: `sql/05_triggers.sql`. Sorumlu: Baran Aktan. `<...>` yerine gerçek değ
   - `app_user`: yalnızca `SELECT (user_id, full_name)`; şifre sütununu görmesi gerekmez.
 - `candidate_role`:
   - `v_adoptable_animals`, `animal`, `species`, `shelter`, `vaccine`, `animal_vaccine`: SELECT
-  - `application`: SELECT, INSERT, DELETE
+  - `application`: SELECT, DELETE ve yalnızca `INSERT (user_id, animal_id, note)`; `status` ve `decided_at` varsayılan değerini alır, aday onaylı başvuru ekleyemez.
 
 ## Şemadan beklenenler
 `sql/01_schema.sql` için. Arayüzün formları, fonksiyonlar, trigger'lar ve testler bunlara dayanıyor.
