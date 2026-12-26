@@ -12,6 +12,8 @@ Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satır
 
 ### Tamer
 - [ ] Kod bitince: `ekip/rapor/tamer.md` (ER, madde 2, 3, 7, 8, 13; madde 7 kanıtı ve 3NF kontrolü `ekip/rapor/tamer-notlar.md`'de), ardından rapor PDF'i ve zip.
+- [ ] 9 tablonun pgAdmin ekran görüntüleri (rapor için, kodu beklemez).
+- [ ] Kod bitince: `pawmatch_schema.sql` (`sql/0*.sql` dosyaları sırayla tek dosyada), boş veritabanında dene.
 
 ### Baran Arçeken
 - [ ] `ekip/rapor/baran-arceken.md`: ekran görüntülerini ekle (Yunus'un `labels.js` işinden sonra).
@@ -23,6 +25,11 @@ Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satır
 - [ ] `app/src/routes/admin.js`: başvuru kararında güncellenen satır sayısını kontrol et. Var olmayan bir başvuru numarası gönderilince ekran yine "Başvuru onaylandı" diyor.
 - [ ] `app/src/queries.js` B bölümündeki yardımcı sorguları `API_CONTRACT.md`'ye ekle.
 - [ ] `/animals`: seed ile ana sayfa 495 hayvan kartını tek seferde basıyor (yaklaşık 550 KB). Öneri: admin listesindeki gibi sayfalama.
+  - Yalnızca ana sayfa sorgusunu (`ADOPTABLE_ANIMALS`) sayfalamak yeterli: `ORDER BY animal_id LIMIT ... OFFSET ...`. `API_CONTRACT.md`'deki ana sayfa sorgusunu da güncelle.
+  - Arama sorgusuna (`SEARCH_ANIMALS`) dokunma. Sayfalamak gerekirse `ORDER BY age, animal_id` kullan ve Baran Arçeken'e haber ver (`03_views_queries.sql`, `API_CONTRACT.md` ve raporu aynı sorguyu içeriyor). `ORDER BY animal_id` ile bazı aramalarda `idx_animal_species_age` kullanılmıyor (PostgreSQL 16 ve 18'de ölçüldü), madde 7 bozulur.
+  - `candidate/animals.ejs` toplamı `animals.length` ile yazıyor; sayfalamadan sonra toplam ayrı bir `COUNT(*)` ile gelmeli.
+- [ ] Madde 12'yi arayüzde deneyip onayla (3, 4 ve 12'yi işaretle), ER diyagramına bak (`ekip/rapor/er-diyagrami.png`).
+- [ ] `ekip/rapor/yunus.md`: madde 4 ve 13 (uygulama tarafı) ile genel arayüz ekran görüntüleri.
 
 ### Baran Aktan
 - [ ] `ekip/rapor/baran-aktan.md`: ekran görüntülerini ekle (Yunus'un `labels.js` işinden sonra).
