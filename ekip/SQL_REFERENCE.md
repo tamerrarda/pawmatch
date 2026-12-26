@@ -190,13 +190,14 @@ BEGIN
     CREATE ROLE candidate_role;
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'pawmatch_app') THEN
-    CREATE ROLE pawmatch_app LOGIN PASSWORD 'change_me';   -- uygulamanın bağlandığı kullanıcı
+    CREATE ROLE pawmatch_app LOGIN;   -- uygulamanın bağlandığı kullanıcı; parola dosyaya yazılmaz, \password ile verilir
   END IF;
 END $$;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON animal, application, shelter TO admin_role;
 GRANT SELECT ON v_adoptable_animals TO candidate_role;
-GRANT SELECT, INSERT, DELETE ON application TO candidate_role;   -- DELETE ... WHERE için SELECT de gerekir
+GRANT SELECT, DELETE ON application TO candidate_role;            -- DELETE ... WHERE için SELECT de gerekir
+GRANT INSERT (user_id, animal_id, note) ON application TO candidate_role;   -- sütun bazında: status verilemez
 GRANT USAGE ON SEQUENCE animal_id_seq TO admin_role;              -- insert'te nextval için gerekli
 GRANT EXECUTE ON FUNCTION fn_recommend_animals(INTEGER, INTEGER, INTEGER) TO candidate_role;
 
@@ -207,7 +208,7 @@ GRANT admin_role, candidate_role TO pawmatch_app;
 SET ROLE candidate_role;   -- veya admin_role
 ```
 - Fonksiyonlar varsayılan olarak çağıranın yetkisiyle çalışır. Aday rolü bir fonksiyonu çağırıyorsa, fonksiyonun okuduğu tablolarda o role SELECT yetkisi verilmeli.
-- Identity/sequence sütunlu tablolara INSERT yapan role, ilgili sequence için `USAGE` yetkisi gerekir.
+- `DEFAULT nextval(...)` kullanan tabloya (`animal`) INSERT yapan role, ilgili sequence için `USAGE` yetkisi gerekir. `GENERATED ... AS IDENTITY` sütunlarında gerekmez.
 - Yetki türleri: SELECT (read), INSERT, UPDATE, DELETE. Şema yetkileri: INDEX, RESOURCES, ALTERATION, DROP.
 - Rol kullanmanın amacı, yetkileri tek tek kullanıcıya değil role vermektir. Yönetilebilirlik ve tutarlılık sağlar.
 

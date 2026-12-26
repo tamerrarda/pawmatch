@@ -23,7 +23,7 @@ git clone <repo-url> pawmatch && cd pawmatch
 git config user.name  "<Adın Soyadın>"
 git config user.email "<GitHub e-postan>"
 ```
-- PostgreSQL 16+ kur. Yerel DB adı: `pawmatch`. Bağlantı bilgisi `.env` içinde (`.env.example`'dan kopyala), asla commit'leme.
+- PostgreSQL 16+ kur. Yerel DB adı: `pawmatch`. Bağlantı bilgisi `.env` içinde (`.env.example`'dan kopyala), asla commit'leme. `pawmatch_app` parolasını herkes kendisi belirler (`README.md` → "Getting started").
 - Bazı agent'lar commit/PR mesajlarına kendiliğinden `Co-Authored-By: ...` veya `Generated with ...` satırı ekler. Her commit'te kontrol et; eklendiyse `git commit --amend` ile sil.
 
 ## 2. Görev sahipliği
@@ -41,7 +41,7 @@ sql/01_schema.sql  sql/02_seed.sql  sql/03_views_queries.sql  sql/04_functions.s
 - Her dosya yeniden çalıştırılabilir olsun (`DROP ... IF EXISTS` / `CREATE OR REPLACE`).
 - Test: `dropdb --if-exists pawmatch && createdb pawmatch && for f in sql/0*.sql; do psql -v ON_ERROR_STOP=1 -d pawmatch -f "$f" || break; done`
 - Her dosya `SET client_encoding = 'UTF8';` ile başlasın. Yoksa Windows'ta Türkçe harfler bozulabilir.
-- Fonksiyon ve trigger testleri (bütün `sql/0*.sql` dosyaları yüklendikten sonra): `for f in sql/tests/*.sql; do psql -v ON_ERROR_STOP=1 -d pawmatch -f "$f" || break; done`. Her dosya sonunda `all checks passed` yazmalı. Testler kendi verisini geri alır. Şema, fonksiyon veya trigger değiştiren herkes bunları çalıştırır.
+- Fonksiyon, trigger ve yetki testleri (bütün `sql/0*.sql` dosyaları yüklendikten sonra): `for f in sql/tests/*.sql; do psql -v ON_ERROR_STOP=1 -d pawmatch -f "$f" || break; done`. Her dosya sonunda `all checks passed` yazmalı. Testler kendi verisini geri alır. `test_roles.sql` rol değiştirdiği için testler süper kullanıcıyla çalıştırılır. Şema, fonksiyon, trigger veya yetki değiştiren herkes bunları çalıştırır.
 - Her SQL nesnesinin üstüne hangi duyuru maddesini karşıladığını yaz: `-- Req 11: function with RECORD + CURSOR`.
 
 ## 4. İsimlendirme
