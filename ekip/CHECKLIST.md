@@ -5,15 +5,13 @@
 ## Açık işler (kişi bazında)
 Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satırı sil. Ayrıntılar `ekip/API_CONTRACT.md`'de.
 
-**Sıra:** Bütün `sql/` dosyaları hazır → tam test ve ekran görüntüleri.
+**Sıra:** Tamer entegrasyon testini tamamladı. Sırada Yunus'un düzeltmeleri, madde sorumlularının teyidi ve ekran görüntüleri var.
 - **Herkes:** `06_roles.sql` yüklendikten sonra kendi bilgisayarında `pawmatch_app` için parola belirleyip `.env`'e yazmalı (`README.md` → "Getting started").
 - Yunus'un aşağıdaki işleri kimseyi beklemiyor. Ekran görüntüleri onlardan sonra alınmalı, yoksa tablolarda ham sütun adları görünür.
-- `04_functions.sql` ve `05_triggers.sql` gerçek şemayla ve geçici bir seed/view ile test edildi; `sql/tests/` PostgreSQL 16 ve 18'de geçiyor.
+- Tam test yapıldı (Tamer, gerçek seed ve view ile, PostgreSQL 16 ve 18): bütün `sql/` dosyaları boş veritabanına yükleniyor, `sql/tests/` geçiyor, arayüz baştan sona çalışıyor. Tek hata PostgreSQL 18'deki `23001` mesajı (Yunus'un ilk işi).
 
 ### Tamer
-- [ ] Seed ve view gelince: bütün `sql/` dosyalarını boş veritabanında birlikte çalıştır, uygulamayı gerçek veriyle baştan sona dene.
-- [ ] Seed ve view gelince: madde 7 için `EXPLAIN ANALYZE` çıktısını al, 3NF kontrolünü yap.
-- [ ] Kod bitince: `ekip/rapor/tamer.md` (ER, madde 2, 3, 7, 8, 13), ardından rapor PDF'i ve zip.
+- [ ] Kod bitince: `ekip/rapor/tamer.md` (ER, madde 2, 3, 7, 8, 13; madde 7 kanıtı ve 3NF kontrolü `ekip/rapor/tamer-notlar.md`'de), ardından rapor PDF'i ve zip.
 
 ### Baran Arçeken
 - [ ] `ekip/rapor/baran-arceken.md`: ekran görüntülerini ekle (Yunus'un `labels.js` işinden sonra).
@@ -27,7 +25,7 @@ Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satır
 - [ ] `/animals`: seed ile ana sayfa 495 hayvan kartını tek seferde basıyor (yaklaşık 550 KB). Öneri: admin listesindeki gibi sayfalama.
 
 ### Baran Aktan
-- [ ] Seed ve view gelince: bütün `sql/` dosyalarını boş veritabanında çalıştır, `sql/tests/` testlerini geçir, 11 ve 12'yi işaretle.
+- [ ] Gerçek seed ve view ile bütün `sql/` dosyalarını boş veritabanında çalıştır, `sql/tests/` testlerini geçir, 11 ve 12'yi işaretle.
 - [ ] `ekip/rapor/baran-aktan.md`: ekran görüntülerini ekle (gerçek seed verisiyle).
 
 ## Veritabanı ve uygulama (1–13)
@@ -37,13 +35,13 @@ Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satır
 - [ ] 4. Arayüzden INSERT, UPDATE, DELETE · hayvan ekle / başvuru onayla / başvuru geri çek · Yunus
 - [x] 5. Arayüzden girilen değere göre listeleme · hayvan arama (tür, yaş aralığı) · Baran Arçeken + Yunus
 - [x] 6. Arayüzden çağrılan bir VIEW · `v_adoptable_animals` · aday ana sayfa · Baran Arçeken
-- [ ] 7. INDEX + arama bu index'i kullanıyor (EXPLAIN ANALYZE kanıtı) · `idx_animal_species_age` · arama ekranı · Tamer · *index ve seed hazır, kanıt alınacak*
+- [x] 7. INDEX + arama bu index'i kullanıyor (EXPLAIN ANALYZE kanıtı) · `idx_animal_species_age` · arama ekranı · Tamer · *kanıt: `ekip/rapor/tamer-notlar.md`*
 - [x] 8. SEQUENCE + arayüzden insert'te otomatik değer · `animal_id_seq` · hayvan ekle · Tamer
 - [x] 9. Arayüzden çağrılan sorguda UNION/INTERSECT/EXCEPT · aşısı eksik hayvanlar (EXCEPT) · aşı takip ekranı · Baran Arçeken
 - [x] 10. Aggregate + HAVING · tür bazında sahiplenme istatistiği · istatistik ekranı · Baran Arçeken
-- [ ] 11. 3 parametreli SQL fonksiyonu, en az birinde RECORD + CURSOR · `fn_recommend_animals`, `fn_shelter_report`, `fn_user_application_history` · öneriler / barınak raporu / geçmişim · Baran Aktan · *kod hazır, gerçek view ve seed ile test bekliyor*
-- [ ] 12. 2 trigger, arayüzden tetiklenir, arayüze bilgilendirme mesajı · `trg_application_approved`, `trg_animal_shelter_count`, ek kontrol `trg_application_animal_available` · başvuru onay / hayvan ekle-sil / başvuru yap · Baran Aktan + Yunus · *kod hazır, gerçek view ve seed ile test bekliyor*
-- [ ] 13. ≥2 rol ve yetki · `admin_role`, `candidate_role` (`06_roles.sql`) + login ve `SET ROLE` · Tamer + Yunus · *kod hazır, gerçek view ve seed ile test bekliyor*
+- [ ] 11. 3 parametreli SQL fonksiyonu, en az birinde RECORD + CURSOR · `fn_recommend_animals`, `fn_shelter_report`, `fn_user_application_history` · öneriler / barınak raporu / geçmişim · Baran Aktan · *Tamer doğruladı. Baran Aktan'ın teyidi bekleniyor.*
+- [ ] 12. 2 trigger, arayüzden tetiklenir, arayüze bilgilendirme mesajı · `trg_application_approved`, `trg_animal_shelter_count`, ek kontrol `trg_application_animal_available` · başvuru onay / hayvan ekle-sil / başvuru yap · Baran Aktan + Yunus · *Tamer doğruladı. Baran Aktan ve Yunus'un teyidi bekleniyor.*
+- [x] 13. ≥2 rol ve yetki · `admin_role`, `candidate_role` (`06_roles.sql`) + login ve `SET ROLE` · Tamer + Yunus
 
 ## PawMatch konu maddeleri
 - [ ] Hayvanlar tür, yaş, aşı durumu ve sağlık bilgileriyle kaydedilir.
@@ -51,7 +49,7 @@ Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satır
 - [ ] Her sahiplenme sonrası doluluk oranı ve sahiplenme istatistikleri güncellenir.
 
 ## Rapor (PDF)
-- [ ] ER diyagramı (ders notasyonu) · `ekip/rapor/er-diyagrami.drawio` ve `.png` · Tamer · *hazır, ekibin onayını bekliyor: herkes ilişki adlarına ve oklara baksın, itirazı varsa gruba yazsın*
+- [ ] ER diyagramı (ders notasyonu) · `ekip/rapor/er-diyagrami.drawio` ve `.png` · Tamer · *hazır; Baran Aktan ve Baran Arçeken onayladı, Yunus'un onayı bekleniyor*
 - [ ] Her tablonun ekran görüntüsü
 - [ ] Madde 1–13 için kod blokları (+ ilgili arayüz ekran görüntüsü)
 
