@@ -7,8 +7,8 @@
 SET client_encoding = 'UTF8';
 
 -- Roles belong to the server, not the database: they survive dropdb.
--- Change the password after the first run and put it in .env:
---   ALTER ROLE pawmatch_app PASSWORD '...';
+-- pawmatch_app is created without a password; each installation sets its own
+-- (see "Getting started" in README.md).
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'admin_role') THEN
@@ -18,7 +18,7 @@ BEGIN
     CREATE ROLE candidate_role;
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'pawmatch_app') THEN
-    CREATE ROLE pawmatch_app LOGIN PASSWORD 'change_me';
+    CREATE ROLE pawmatch_app LOGIN;
   END IF;
 END;
 $$;
