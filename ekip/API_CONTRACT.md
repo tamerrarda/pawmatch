@@ -70,6 +70,7 @@ Kaynak: `sql/05_triggers.sql`. Sorumlu: Baran Aktan. `<...>` yerine gerçek değ
 - `animal.gender` değerleri: `'male'`, `'female'`.
 - Formların izin verdiği en uzun metinler: `animal.name` 60, `application.note` 500, `health_record.description` 500, `health_record.vet_name` 80. Sütunlar daha kısa olmamalı.
 - `application.note` ve `application.decided_at` boş olabilmeli.
+- Bir aday aynı hayvan için en fazla bir `pending` başvuru yapabilir (`idx_application_one_pending`); ikincisi `23505` hatası verir. Seed de buna uymalı.
 - `adoption.occupancy_rate_after` yüzde tutar ve 100'ü alabilmeli (ör. `NUMERIC(5,2)`).
 
 ## View sütunları (Req 6)
