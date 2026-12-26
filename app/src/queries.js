@@ -34,33 +34,34 @@ export const UPDATE_HEALTH_RECORD = `
   UPDATE health_record SET description = $3
   WHERE animal_id = $1 AND record_no = $2`;
 
-// Req 9: adoptable animals that have not had vaccine $1 (EXCEPT).
-// TODO(Baran Arçeken): replace with the final query from sql/03_views_queries.sql.
+// Req 9: animals in the shelters that have not had vaccine $1 (EXCEPT).
+// Same statement as missing_vaccine in sql/03_views_queries.sql.
 export const MISSING_VACCINE = `
-  SELECT a.animal_id, a.name, s.name AS species, a.age
-  FROM animal a JOIN species s ON s.species_id = a.species_id
-  WHERE a.status = 'in_shelter'
-  EXCEPT
-  SELECT a.animal_id, a.name, s.name AS species, a.age
-  FROM animal a
-  JOIN species s ON s.species_id = a.species_id
-  JOIN animal_vaccine av ON av.animal_id = a.animal_id
-  WHERE av.vaccine_id = $1
-  ORDER BY animal_id`;
+  SELECT a.animal_id, a.name, s.name AS species_name, a.age,
+         sh.name AS shelter_name, sh.city, a.intake_date
+  FROM (
+    SELECT animal_id FROM animal WHERE status = 'in_shelter'
+    EXCEPT
+    SELECT animal_id FROM animal_vaccine WHERE vaccine_id = $1
+  ) AS missing
+  JOIN animal a   ON a.animal_id = missing.animal_id
+  JOIN species s  ON s.species_id = a.species_id
+  JOIN shelter sh ON sh.shelter_id = a.shelter_id
+  ORDER BY a.intake_date, a.animal_id`;
 
 // Req 10: adoptions per species with average wait, HAVING COUNT(*) >= $1.
-// TODO(Baran Arçeken): replace with the final query from sql/03_views_queries.sql.
+// Same statement as species_stats in sql/03_views_queries.sql.
 export const SPECIES_STATS = `
-  SELECT s.name AS species,
+  SELECT s.name AS species_name,
          COUNT(*) AS adoptions,
          ROUND(AVG(ad.adopted_at::date - a.intake_date), 1) AS avg_wait_days
   FROM adoption ad
   JOIN application ap ON ap.application_id = ad.application_id
-  JOIN animal a ON a.animal_id = ap.animal_id
-  JOIN species s ON s.species_id = a.species_id
-  GROUP BY s.name
+  JOIN animal a       ON a.animal_id = ap.animal_id
+  JOIN species s      ON s.species_id = a.species_id
+  GROUP BY s.species_id, s.name
   HAVING COUNT(*) >= $1
-  ORDER BY adoptions DESC`;
+  ORDER BY adoptions DESC, avg_wait_days`;
 
 // Req 11b
 export const SHELTER_REPORT = `SELECT * FROM fn_shelter_report($1)`;

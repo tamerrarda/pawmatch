@@ -77,6 +77,17 @@ Kaynak: `sql/05_triggers.sql`. Sorumlu: Baran Aktan. `<...>` yerine gerçek değ
 ## View sütunları (Req 6)
 `v_adoptable_animals`: `animal_id, name, species_id, species_name, age, gender, shelter_name, city`. Hayvan kartı bu adları okur; `species_id` ve `age` arama için gerekli.
 
+## Aşı takip ve istatistik sütunları (Req 9, 10)
+Kaynak: `sql/03_views_queries.sql`; aynı sorgular `app/src/queries.js` içinde. Sorumlu: Baran Arçeken.
+- Aşı takip: `animal_id, name, species_name, age, shelter_name, city, intake_date`. En uzun süredir bekleyen üstte.
+- İstatistik: `species_name, adoptions, avg_wait_days`. En çok sahiplenilen tür üstte.
+
+## Deneme hesapları
+`sql/02_seed.sql` içinde. Yalnızca yerel deneme ve sunum için.
+- Admin: `admin@pawmatch.test` / `admin123`
+- Aday: `aday@pawmatch.test` / `aday123` (onaylanmış, reddedilmiş ve bekleyen başvuruları var)
+- `Karadeniz Pati Barınağı` bilerek tam dolu: oraya hayvan eklemek T2'nin "dolu" hatasını gösterir.
+
 ## Seed verisinden beklenenler
 `sql/02_seed.sql` için. Seed yüklenirken trigger'lar henüz yoktur, bu değerleri seed'in kendisi doğru yazmalı.
 - `animal`: en az 500 kayıt; dosyanın sonunda `ANALYZE;` olsun. Daha az kayıtta PostgreSQL aramada `idx_animal_species_age` yerine tabloyu baştan sona okuyabilir (200 kayıtla öyle oldu), madde 7'nin kanıtı çıkmaz.
