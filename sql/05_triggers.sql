@@ -128,3 +128,28 @@ CREATE TRIGGER trg_animal_shelter_count
 BEFORE INSERT OR DELETE ON animal
 FOR EACH ROW
 EXECUTE FUNCTION trgf_animal_shelter_count();
+
+
+-- Req 12, T3: runs when a candidate applies. The candidate's page may still
+-- show an animal that has been adopted in the meantime; without this check the
+-- application would stay pending although it can never be approved.
+-- An application sent at the very moment of the approval can still get in;
+-- T1 then refuses to approve it.
+CREATE OR REPLACE FUNCTION trgf_application_animal_available()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM animal
+             WHERE animal_id = NEW.animal_id AND status = 'adopted') THEN
+    RAISE EXCEPTION 'Bu hayvan sahiplendirilmiş, yeni başvuru yapılamaz.';
+  END IF;
+  RETURN NEW;   -- unknown animal: the foreign key reports it
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_application_animal_available ON application;
+CREATE TRIGGER trg_application_animal_available
+BEFORE INSERT ON application
+FOR EACH ROW
+EXECUTE FUNCTION trgf_application_animal_available();

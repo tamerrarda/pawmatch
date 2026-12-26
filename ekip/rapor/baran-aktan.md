@@ -1,6 +1,6 @@
 # Rapor bölümü: Madde 11 ve 12 (Baran Aktan)
 
-> Taslak. Ekran görüntüleri, gerçek şema ve seed verisi `main`'e girince eklenecek. Kod blokları `sql/04_functions.sql` ve `sql/05_triggers.sql` ile aynıdır; o dosyalar değişirse burası da güncellenmeli.
+> Taslak. Ekran görüntüleri, seed verisi `main`'e girince eklenecek. Kod blokları `sql/04_functions.sql` ve `sql/05_triggers.sql` ile aynıdır; o dosyalar değişirse burası da güncellenmeli.
 
 ## Madde 11: Parametre alan üç SQL fonksiyonu
 
@@ -201,7 +201,9 @@ $$;
 
 > **Ekran görüntüsü eklenecek:** "Başvurularım" ekranı
 
-## Madde 12: İki trigger ve arayüze dönen mesajlar
+## Madde 12: Trigger'lar ve arayüze dönen mesajlar
+
+Duyuru iki trigger istiyor. Bu şartı 12a ve 12b karşılar; 12c, sahiplendirilmiş hayvana başvuruyu engelleyen ek bir kontroldür.
 
 Trigger'lar bilgi mesajlarını `RAISE NOTICE`, hataları `RAISE EXCEPTION` ile verir. Arayüz ilkini "Sistem bildirimi", ikincisini "İşlem yapılamadı" kutusunda gösterir. Hata durumunda işlem tamamen geri alınır.
 
@@ -366,9 +368,43 @@ EXECUTE FUNCTION trgf_animal_shelter_count();
 
 > **Ekran görüntüsü eklenecek:** dolu barınağa ekleme hatası
 
+### 12c. `trg_application_animal_available`: sahiplendirilmiş hayvana başvuru kontrolü
+
+**Arayüzde tetikleyen işlem:** Adayın "Başvuruyu gönder" butonuna basması.
+
+**Neden gerekli:** Aday sayfayı açık tutarken hayvan başkasına verilmiş olabilir. Bu kontrol olmasaydı başvuru kabul edilir, ama hiçbir zaman onaylanamazdı.
+
+Kayıt eklenmeden önce kontrol edildiği için `BEFORE INSERT` trigger kullanıldı.
+
+```sql
+CREATE OR REPLACE FUNCTION trgf_application_animal_available()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM animal
+             WHERE animal_id = NEW.animal_id AND status = 'adopted') THEN
+    RAISE EXCEPTION 'Bu hayvan sahiplendirilmiş, yeni başvuru yapılamaz.';
+  END IF;
+  RETURN NEW;   -- unknown animal: the foreign key reports it
+END;
+$$;
+```
+
+```sql
+CREATE TRIGGER trg_application_animal_available
+BEFORE INSERT ON application
+FOR EACH ROW
+EXECUTE FUNCTION trgf_application_animal_available();
+```
+
+**Mesaj:** `Bu hayvan sahiplendirilmiş, yeni başvuru yapılamaz.`
+
+> **Ekran görüntüsü eklenecek:** sahiplendirilmiş hayvana başvuru hatası
+
 ### `current_count` neden saklanıyor?
 
-Bu değer `animal` tablosundan hesaplanabilir. Duyuru doluluğun her sahiplenmeden sonra güncellenmesini istediği için bilinçli olarak saklandı; iki trigger değeri her ekleme, silme ve sahiplenmede doğru tutar.
+Bu değer `animal` tablosundan hesaplanabilir. Duyuru doluluğun her sahiplenmeden sonra güncellenmesini istediği için bilinçli olarak saklandı; 12a ve 12b değeri her ekleme, silme ve sahiplenmede doğru tutar.
 
 ## Testler
 

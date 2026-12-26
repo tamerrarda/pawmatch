@@ -26,7 +26,7 @@ Arayüz (Yunus) yalnızca burada listelenen nesneleri ve sorguları çağırır.
 - Ana sayfa (Req 6): `SELECT * FROM v_adoptable_animals;`
 - Arama (Req 5, 7): `SELECT * FROM v_adoptable_animals WHERE species_id = $1 AND age BETWEEN $2 AND $3;`. Arama `idx_animal_species_age` index'ini kullanır; bunun için view `species_id` ve `age` sütunlarını döndürmeli.
 - Öneriler (Req 11a): `SELECT * FROM fn_recommend_animals($1, $2, $3);` (user_id, species_id, max_age).
-- Başvuru yap (Req 4): `INSERT INTO application (user_id, animal_id, note) VALUES ($1, $2, $3) RETURNING application_id;`
+- Başvuru yap (Req 4, 12-T3): `INSERT INTO application (user_id, animal_id, note) VALUES ($1, $2, $3) RETURNING application_id;`. Hayvan sahiplendirilmişse T3 hata verir.
 - Başvuru geri çek (Req 4): `DELETE FROM application WHERE application_id = $1 AND user_id = $2 AND status = 'pending';`
 - Geçmişim (Req 11c): `SELECT * FROM fn_user_application_history($1);`
 
@@ -48,6 +48,7 @@ Kaynak: `sql/05_triggers.sql`. Sorumlu: Baran Aktan. `<...>` yerine gerçek değ
   - `<hayvan> barınağa eklendi. <barınak> doluluğu: <mevcut>/<kapasite> (%<oran>).`
   - `<hayvan> kaydı silindi. <barınak> doluluğu: <mevcut>/<kapasite> (%<oran>).`
 - T2, hata: `<barınak> dolu (<mevcut>/<kapasite>), yeni hayvan eklenemez.`
+- T3 `trg_application_animal_available` (ek kontrol), hata: `Bu hayvan sahiplendirilmiş, yeni başvuru yapılamaz.` Bilgi mesajı vermez.
 - `adoption.occupancy_rate_after` yüzde olarak saklanır (ör. `64.7`), 0-1 arası oran olarak değil.
 
 ## Veritabanı yetkileri (Req 13)
@@ -78,6 +79,7 @@ Kaynak: `sql/05_triggers.sql`. Sorumlu: Baran Aktan. `<...>` yerine gerçek değ
 
 ## Seed verisinden beklenenler
 `sql/02_seed.sql` için. Seed yüklenirken trigger'lar henüz yoktur, bu değerleri seed'in kendisi doğru yazmalı.
+- `animal`: en az 500 kayıt; dosyanın sonunda `ANALYZE;` olsun. Daha az kayıtta PostgreSQL aramada `idx_animal_species_age` yerine tabloyu baştan sona okuyabilir (200 kayıtla öyle oldu), madde 7'nin kanıtı çıkmaz.
 - `app_user.password_hash`: bcrypt özeti olmalı, düz metin şifreyle giriş yapılamaz. Üretmek için `app/` içinde `npm install` sonrası: `node -e "import('bcryptjs').then(b => console.log(b.default.hashSync('SIFRE', 10)))"`
 - `app_user.email`: küçük harf; giriş ekranı yazılanı küçük harfe çevirir.
 - `shelter.current_count`: o barınaktaki `status = 'in_shelter'` hayvan sayısı.
