@@ -6,7 +6,7 @@
 Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satırı sil. Ayrıntılar `ekip/API_CONTRACT.md`'de.
 
 **Sıra:** Baran Arçeken `02_seed.sql`, `03_views_queries.sql` → tam test ve ekran görüntüleri.
-- `01_schema.sql` ve `06_roles.sql` `main`'de. `06_roles.sql`, `03_views_queries.sql` gelene kadar `v_adoptable_animals` olmadığı için hata verir.
+- `01_schema.sql` ve `06_roles.sql` `main`'de. `06_roles.sql`, `03_views_queries.sql` gelene kadar `v_adoptable_animals` olmadığı için hata verir. Dosya tek işlem olarak çalıştığından o zamana kadar roller ve `pawmatch_app` kullanıcısı da oluşmaz.
 - **Herkes:** `06_roles.sql` yüklendikten sonra kendi bilgisayarında `pawmatch_app` için parola belirleyip `.env`'e yazmalı (`README.md` → "Getting started").
 - Yunus'un aşağıdaki işleri kimseyi beklemiyor. Ekran görüntüleri onlardan sonra alınmalı, yoksa tablolarda ham sütun adları görünür.
 - `04_functions.sql` ve `05_triggers.sql` gerçek şemayla ve geçici bir seed/view ile test edildi; `sql/tests/` PostgreSQL 16 ve 18'de geçiyor.
@@ -22,7 +22,7 @@ Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satır
 - [ ] Aşı takip ve istatistik sorgularının son hali `app/src/queries.js`'e girecek (`TODO(Baran Arçeken)` satırları).
 
 ### Yunus
-- [ ] `app/src/pgErrors.js`: `23001` kodunu ekle. PostgreSQL 18, başvurusu olan hayvan silinince `23503` yerine `23001` veriyor; ekranda yalnızca "Veritabanı işlemi başarısız oldu" yazıyor. Madde 3'ün mesajı buna bağlı.
+- [ ] `app/src/pgErrors.js`: `23001` kodunu ekle. PostgreSQL 18, başvurusu olan hayvan silinince `23503` yerine `23001` veriyor; ekranda yalnızca "Veritabanı işlemi başarısız oldu" yazıyor. PostgreSQL 16'da mesaj doğru çıkıyor. Madde 3'ün mesajı buna bağlı.
 - [ ] `app/src/pgErrors.js`: isteğe bağlı olarak `40P01` kodunu ekle. Aynı hayvanın iki başvurusu tam aynı anda onaylanırsa nadiren çıkar; veriler doğru kalır, tekrar denemek yeterli.
 - [ ] `app/src/labels.js`: şu sütunlara Türkçe başlık ekle: `vaccine_count`, `reason`, `total_adoptions`, `adoptions_last_30_days`, `pending_applications`.
 - [ ] `app/src/routes/admin.js`: başvuru kararında güncellenen satır sayısını kontrol et. Var olmayan bir başvuru numarası gönderilince ekran yine "Başvuru onaylandı" diyor.
@@ -53,7 +53,7 @@ Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satır
 - [ ] Her sahiplenme sonrası doluluk oranı ve sahiplenme istatistikleri güncellenir.
 
 ## Rapor (PDF)
-- [ ] ER diyagramı (ders notasyonu) · `ekip/rapor/er-diyagrami.drawio` ve `.png` · Tamer · *hazır, ekibin onayını bekliyor*
+- [ ] ER diyagramı (ders notasyonu) · `ekip/rapor/er-diyagrami.drawio` ve `.png` · Tamer · *hazır, ekibin onayını bekliyor: herkes ilişki adlarına ve oklara baksın, itirazı varsa gruba yazsın*
 - [ ] Her tablonun ekran görüntüsü
 - [ ] Madde 1–13 için kod blokları (+ ilgili arayüz ekran görüntüsü)
 
