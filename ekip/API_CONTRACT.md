@@ -50,7 +50,35 @@ Kaynak: `sql/05_triggers.sql`. Sorumlu: Baran Aktan. `<...>` yerine gerçek değ
 - T2, hata: `<barınak> dolu (<mevcut>/<kapasite>), yeni hayvan eklenemez.`
 - `adoption.occupancy_rate_after` yüzde olarak saklanır (ör. `64.7`), 0-1 arası oran olarak değil.
 
-## Fonksiyon ve trigger'ların gerektirdiği yetkiler (Req 13)
-Fonksiyonlar ve trigger'lar çağıranın yetkisiyle çalışır. `sql/06_roles.sql` şunları içermeli:
-- `admin_role`: `shelter`, `animal`, `application` için SELECT ve UPDATE; `adoption` için SELECT ve INSERT.
-- `candidate_role`: `animal`, `species`, `shelter`, `vaccine`, `animal_vaccine`, `application` için SELECT.
+## Veritabanı yetkileri (Req 13)
+`sql/06_roles.sql` için. Fonksiyonlar ve trigger'lar çağıranın yetkisiyle çalışır, bu yüzden okudukları ve yazdıkları tablolar da listede. Arayüzün bütün ekranları bu yetkilerle denendi.
+- `pawmatch_app`: iki role de üye; giriş sorgusu için `app_user` üzerinde SELECT.
+- `admin_role`:
+  - `animal`: SELECT, INSERT, UPDATE, DELETE; `animal_id_seq`: USAGE
+  - `shelter`, `application`: SELECT, UPDATE
+  - `adoption`: SELECT, INSERT
+  - `health_record`: SELECT, INSERT, UPDATE
+  - `species`, `vaccine`, `animal_vaccine`: SELECT
+  - `app_user`: yalnızca `SELECT (user_id, full_name)`; şifre sütununu görmesi gerekmez.
+- `candidate_role`:
+  - `v_adoptable_animals`, `animal`, `species`, `shelter`, `vaccine`, `animal_vaccine`: SELECT
+  - `application`: SELECT, INSERT, DELETE
+
+## Şemadan beklenenler
+`sql/01_schema.sql` için. Arayüzün formları, fonksiyonlar, trigger'lar ve testler bunlara dayanıyor.
+- Varsayılan değerler: `animal.status` = `'in_shelter'`, `application.status` = `'pending'`, `application.applied_at` = `now()`, `shelter.current_count` = `0`.
+- `animal.gender` değerleri: `'male'`, `'female'`.
+- Formların izin verdiği en uzun metinler: `animal.name` 60, `application.note` 500, `health_record.description` 500, `health_record.vet_name` 80. Sütunlar daha kısa olmamalı.
+- `application.note` ve `application.decided_at` boş olabilmeli.
+- `adoption.occupancy_rate_after` yüzde tutar ve 100'ü alabilmeli (ör. `NUMERIC(5,2)`).
+
+## View sütunları (Req 6)
+`v_adoptable_animals`: `animal_id, name, species_id, species_name, age, gender, shelter_name, city`. Hayvan kartı bu adları okur; `species_id` ve `age` arama için gerekli.
+
+## Seed verisinden beklenenler
+`sql/02_seed.sql` için. Seed yüklenirken trigger'lar henüz yoktur, bu değerleri seed'in kendisi doğru yazmalı.
+- `app_user.password_hash`: bcrypt özeti olmalı, düz metin şifreyle giriş yapılamaz. Üretmek için `app/` içinde `npm install` sonrası: `node -e "import('bcryptjs').then(b => console.log(b.default.hashSync('SIFRE', 10)))"`
+- `app_user.email`: küçük harf; giriş ekranı yazılanı küçük harfe çevirir.
+- `shelter.current_count`: o barınaktaki `status = 'in_shelter'` hayvan sayısı.
+- Her `approved` başvuru için: hayvan `'adopted'`, bir `adoption` satırı var, aynı hayvanın başka `pending` veya `approved` başvurusu yok, `decided_at` dolu.
+- `adoption.occupancy_rate_after`: yüzde (ör. `64.7`), `0.647` değil.
