@@ -31,8 +31,13 @@ app/                    user interface
    createdb pawmatch
    for f in sql/0*.sql; do psql -v ON_ERROR_STOP=1 -d pawmatch -f "$f"; done
    ```
-2. Copy `.env.example` to `.env` and fill in your database connection details.
-3. Start the interface by following the instructions in `app/`.
+2. Set a password for `pawmatch_app`, the database user the interface connects as. `06_roles.sql` creates it without one. psql asks for the new password:
+   ```sh
+   psql -d pawmatch -c '\password pawmatch_app'
+   ```
+   If you ran an earlier version of `06_roles.sql`, the user still has the old shared password: roles survive `dropdb`, and running the file again does not change it. Run the same command to replace it.
+3. Copy `.env.example` to `.env` and fill in your database connection details, with the password from step 2 as `PGPASSWORD`.
+4. Start the interface by following the instructions in `app/`.
 
 ## Team
 - Tamer

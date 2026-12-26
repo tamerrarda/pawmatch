@@ -62,7 +62,7 @@ Kaynak: `sql/05_triggers.sql`. Sorumlu: Baran Aktan. `<...>` yerine gerçek değ
   - `app_user`: yalnızca `SELECT (user_id, full_name)`; şifre sütununu görmesi gerekmez.
 - `candidate_role`:
   - `v_adoptable_animals`, `animal`, `species`, `shelter`, `vaccine`, `animal_vaccine`: SELECT
-  - `application`: SELECT, INSERT, DELETE
+  - `application`: SELECT, DELETE ve yalnızca `INSERT (user_id, animal_id, note)`; `status` ve `decided_at` varsayılan değerini alır, aday onaylı başvuru ekleyemez.
 
 ## Şemadan beklenenler
 `sql/01_schema.sql` için. Arayüzün formları, fonksiyonlar, trigger'lar ve testler bunlara dayanıyor.
@@ -70,6 +70,7 @@ Kaynak: `sql/05_triggers.sql`. Sorumlu: Baran Aktan. `<...>` yerine gerçek değ
 - `animal.gender` değerleri: `'male'`, `'female'`.
 - Formların izin verdiği en uzun metinler: `animal.name` 60, `application.note` 500, `health_record.description` 500, `health_record.vet_name` 80. Sütunlar daha kısa olmamalı.
 - `application.note` ve `application.decided_at` boş olabilmeli.
+- Bir aday aynı hayvan için en fazla bir `pending` başvuru yapabilir (`idx_application_one_pending`); ikincisi `23505` hatası verir. Seed de buna uymalı.
 - `adoption.occupancy_rate_after` yüzde tutar ve 100'ü alabilmeli (ör. `NUMERIC(5,2)`).
 
 ## View sütunları (Req 6)
