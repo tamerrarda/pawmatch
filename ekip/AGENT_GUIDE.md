@@ -6,7 +6,7 @@ Bu rehber, dört kişinin kendi seçtiği AI agent'larla (Claude Code, Codex, Cu
 1. `ekip/AGENT_GUIDE.md` (bu dosya): çalışma kuralları.
 2. `ekip/REQUIREMENTS.md`: hocanın proje şartları. Her şeyin üstündedir.
 3. `ekip/PLAN.md`: plan, tablolar, 13 maddenin karşılanması, kim ne yapacak.
-4. `ekip/CHECKLIST.md`: her maddenin durumu. Bir maddeyi bitirince burayı güncelle.
+4. `ekip/CHECKLIST.md`: her maddenin durumu. Bir maddeyi bitirince burayı güncelle. İşe başlamadan önce "Açık işler" bölümünde kendi adına yazılanlara bak; başkasından bir şey gerekiyorsa sen de oraya yaz.
 5. `ekip/API_CONTRACT.md`: arayüzün çağırdığı sorgu ve fonksiyon imzaları. İmza değiştirmeden önce ekibe sor.
 6. `ekip/NOTATION.md`: dersin ER notasyonu ve ER→tablo dönüşüm kuralları (ER/şema işinde).
 7. `ekip/SQL_REFERENCE.md`: dersin SQL kalıpları (fonksiyon, cursor, trigger, view, index, rol). SQL yazarken bu kalıplara uy.
@@ -40,6 +40,8 @@ sql/01_schema.sql  sql/02_seed.sql  sql/03_views_queries.sql  sql/04_functions.s
 ```
 - Her dosya yeniden çalıştırılabilir olsun (`DROP ... IF EXISTS` / `CREATE OR REPLACE`).
 - Test: `dropdb --if-exists pawmatch && createdb pawmatch && for f in sql/0*.sql; do psql -v ON_ERROR_STOP=1 -d pawmatch -f "$f" || break; done`
+- Her dosya `SET client_encoding = 'UTF8';` ile başlasın. Yoksa Windows'ta Türkçe harfler bozulabilir.
+- Fonksiyon ve trigger testleri (bütün `sql/0*.sql` dosyaları yüklendikten sonra): `for f in sql/tests/*.sql; do psql -v ON_ERROR_STOP=1 -d pawmatch -f "$f" || break; done`. Her dosya sonunda `all checks passed` yazmalı. Testler kendi verisini geri alır. Şema, fonksiyon veya trigger değiştiren herkes bunları çalıştırır.
 - Her SQL nesnesinin üstüne hangi duyuru maddesini karşıladığını yaz: `-- Req 11: function with RECORD + CURSOR`.
 
 ## 4. İsimlendirme
