@@ -1,6 +1,6 @@
 # Rapor bölümü: Madde 11 ve 12 (Baran Aktan)
 
-> Taslak. Ekran görüntüleri, seed verisi `main`'e girince eklenecek. Kod blokları `sql/04_functions.sql` ve `sql/05_triggers.sql` ile aynıdır; o dosyalar değişirse burası da güncellenmeli.
+> Taslak. Ekran görüntüleri, Yunus'un `labels.js` işinden sonra eklenecek. Kod blokları `sql/04_functions.sql` ve `sql/05_triggers.sql` ile aynıdır; o dosyalar değişirse burası da güncellenmeli.
 
 ## Madde 11: Parametre alan üç SQL fonksiyonu
 
@@ -289,7 +289,7 @@ WHEN (NEW.status IS DISTINCT FROM OLD.status)
 EXECUTE FUNCTION trgf_application_approved();
 ```
 
-**Örnek mesaj:** `Pamuk sahiplendirildi. Umut Barınağı doluluğu: 97/150 (%64.7).`
+**Örnek mesaj:** `Dost sahiplendirildi. Bozkır Dostları Barınağı doluluğu: 32/60 (%53.3).`
 
 > **Ekran görüntüsü eklenecek:** onay sonrası "Sistem bildirimi"
 
@@ -361,8 +361,8 @@ EXECUTE FUNCTION trgf_animal_shelter_count();
 ```
 
 **Örnek mesajlar:**
-- `Limon barınağa eklendi. Patika Barınağı doluluğu: 101/150 (%67.3).`
-- `Küçük Barınak dolu (2/2), yeni hayvan eklenemez.`
+- `Limon barınağa eklendi. Umut Patileri Barınağı doluluğu: 53/95 (%55.8).`
+- `Karadeniz Pati Barınağı dolu (38/38), yeni hayvan eklenemez.`
 
 > **Ekran görüntüsü eklenecek:** hayvan ekleme bildirimi
 

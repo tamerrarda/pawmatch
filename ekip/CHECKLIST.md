@@ -25,8 +25,7 @@ Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satır
 - [ ] `/animals`: seed ile ana sayfa 495 hayvan kartını tek seferde basıyor (yaklaşık 550 KB). Öneri: admin listesindeki gibi sayfalama.
 
 ### Baran Aktan
-- [ ] Gerçek seed ve view ile bütün `sql/` dosyalarını boş veritabanında çalıştır, `sql/tests/` testlerini geçir, 11 ve 12'yi işaretle.
-- [ ] `ekip/rapor/baran-aktan.md`: ekran görüntülerini ekle (gerçek seed verisiyle).
+- [ ] `ekip/rapor/baran-aktan.md`: ekran görüntülerini ekle (Yunus'un `labels.js` işinden sonra).
 
 ## Veritabanı ve uygulama (1–13)
 - [x] 1. ≥4 tablo, her tabloda ≥10 kayıt · 9 tablo, `02_seed.sql` · — · Baran Arçeken
@@ -39,8 +38,8 @@ Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satır
 - [x] 8. SEQUENCE + arayüzden insert'te otomatik değer · `animal_id_seq` · hayvan ekle · Tamer
 - [x] 9. Arayüzden çağrılan sorguda UNION/INTERSECT/EXCEPT · aşısı eksik hayvanlar (EXCEPT) · aşı takip ekranı · Baran Arçeken
 - [x] 10. Aggregate + HAVING · tür bazında sahiplenme istatistiği · istatistik ekranı · Baran Arçeken
-- [ ] 11. 3 parametreli SQL fonksiyonu, en az birinde RECORD + CURSOR · `fn_recommend_animals`, `fn_shelter_report`, `fn_user_application_history` · öneriler / barınak raporu / geçmişim · Baran Aktan · *Tamer doğruladı. Baran Aktan'ın teyidi bekleniyor.*
-- [ ] 12. 2 trigger, arayüzden tetiklenir, arayüze bilgilendirme mesajı · `trg_application_approved`, `trg_animal_shelter_count`, ek kontrol `trg_application_animal_available` · başvuru onay / hayvan ekle-sil / başvuru yap · Baran Aktan + Yunus · *Tamer doğruladı. Baran Aktan ve Yunus'un teyidi bekleniyor.*
+- [x] 11. 3 parametreli SQL fonksiyonu, en az birinde RECORD + CURSOR · `fn_recommend_animals`, `fn_shelter_report`, `fn_user_application_history` · öneriler / barınak raporu / geçmişim · Baran Aktan
+- [ ] 12. 2 trigger, arayüzden tetiklenir, arayüze bilgilendirme mesajı · `trg_application_approved`, `trg_animal_shelter_count`, ek kontrol `trg_application_animal_available` · başvuru onay / hayvan ekle-sil / başvuru yap · Baran Aktan + Yunus · *Tamer ve Baran Aktan doğruladı. Yunus'un teyidi bekleniyor.*
 - [x] 13. ≥2 rol ve yetki · `admin_role`, `candidate_role` (`06_roles.sql`) + login ve `SET ROLE` · Tamer + Yunus
 
 ## PawMatch konu maddeleri
