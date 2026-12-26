@@ -6,6 +6,10 @@
 -- gets what they read and write.
 SET client_encoding = 'UTF8';
 
+-- All or nothing: if a statement fails (for example because a view is missing),
+-- the roles and privileges stay as they were before this file.
+BEGIN;
+
 -- Roles belong to the server, not the database: they survive dropdb.
 -- pawmatch_app is created without a password; each installation sets its own
 -- (see "Getting started" in README.md).
@@ -50,3 +54,5 @@ GRANT SELECT, DELETE ON application TO candidate_role;
 -- Only these columns: status and decided_at keep their defaults, so a candidate
 -- cannot insert an application that is already approved.
 GRANT INSERT (user_id, animal_id, note) ON application TO candidate_role;
+
+COMMIT;
