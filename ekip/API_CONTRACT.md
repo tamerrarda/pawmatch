@@ -29,3 +29,28 @@ Arayüz (Yunus) yalnızca burada listelenen nesneleri ve sorguları çağırır.
 - Başvuru yap (Req 4): `INSERT INTO application (user_id, animal_id, note) VALUES ($1, $2, $3) RETURNING application_id;`
 - Başvuru geri çek (Req 4): `DELETE FROM application WHERE application_id = $1 AND user_id = $2 AND status = 'pending';`
 - Geçmişim (Req 11c): `SELECT * FROM fn_user_application_history($1);`
+
+## Fonksiyonların döndürdüğü sütunlar (Req 11)
+Kaynak: `sql/04_functions.sql`. Sorumlu: Baran Aktan.
+- `fn_recommend_animals`: `animal_id, animal_name, age, shelter_name, city, vaccine_count, score, reason`. En fazla 10 satır, puana göre sıralı. `score` 0-100 arası, `reason` hazır Türkçe metin. Adayın daha önce başvurduğu hayvanlar gelmez.
+- `fn_shelter_report`: `shelter_name, city, capacity, current_count, occupancy_pct, total_adoptions, adoptions_last_30_days, pending_applications`. Tek satır. Barınak yoksa hata verir.
+- `fn_user_application_history`: `application_id, animal_name, species_name, shelter_name, status, applied_at, decided_at, note`. En yeni başvuru üstte.
+
+## Trigger davranışı ve mesajları (Req 12)
+Kaynak: `sql/05_triggers.sql`. Sorumlu: Baran Aktan. `<...>` yerine gerçek değer gelir.
+- T1 `trg_application_approved`, bilgi:
+  - `<hayvan> sahiplendirildi. <barınak> doluluğu: <mevcut>/<kapasite> (%<oran>).`
+  - `Aynı hayvan için bekleyen <n> başvuru otomatik reddedildi.` (yalnızca n > 0 ise)
+- T1, hata:
+  - `<no> numaralı başvuru daha önce karara bağlanmış, değiştirilemez.` Onay ve red kararları kesindir; yalnızca `pending` başvurular değiştirilebilir.
+  - `Bu hayvan zaten sahiplendirilmiş, başvuru onaylanamaz.`
+- T2 `trg_animal_shelter_count`, bilgi:
+  - `<hayvan> barınağa eklendi. <barınak> doluluğu: <mevcut>/<kapasite> (%<oran>).`
+  - `<hayvan> kaydı silindi. <barınak> doluluğu: <mevcut>/<kapasite> (%<oran>).`
+- T2, hata: `<barınak> dolu (<mevcut>/<kapasite>), yeni hayvan eklenemez.`
+- `adoption.occupancy_rate_after` yüzde olarak saklanır (ör. `64.7`), 0-1 arası oran olarak değil.
+
+## Fonksiyon ve trigger'ların gerektirdiği yetkiler (Req 13)
+Fonksiyonlar ve trigger'lar çağıranın yetkisiyle çalışır. `sql/06_roles.sql` şunları içermeli:
+- `admin_role`: `shelter`, `animal`, `application` için SELECT ve UPDATE; `adoption` için SELECT ve INSERT.
+- `candidate_role`: `animal`, `species`, `shelter`, `vaccine`, `animal_vaccine`, `application` için SELECT.
