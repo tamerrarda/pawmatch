@@ -17,7 +17,7 @@ Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satır
 - [ ] Kod bitince: `ekip/rapor/tamer.md` (ER, madde 2, 3, 7, 8, 13), ardından rapor PDF'i ve zip.
 
 ### Baran Arçeken
-- [ ] `02_seed.sql`: `API_CONTRACT.md` → "Seed verisinden beklenenler" (bcrypt şifre, yüzde olarak doluluk, tutarlı sayaçlar).
+- [ ] `02_seed.sql`: `API_CONTRACT.md` → "Seed verisinden beklenenler" (en az 500 hayvan ve sonda `ANALYZE;`, bcrypt şifre, yüzde olarak doluluk, tutarlı sayaçlar).
 - [ ] `03_views_queries.sql`: `v_adoptable_animals`, `API_CONTRACT.md` → "View sütunları" listesindeki adları döndürmeli. `SQL_REFERENCE.md`'deki örnek view'da barınak, şehir ve cinsiyet bu adlarla yok; o haliyle hayvan kartında görünmezler.
 - [ ] Aşı takip ve istatistik sorgularının son hali `app/src/queries.js`'e girecek (`TODO(Baran Arçeken)` satırları).
 
@@ -30,7 +30,6 @@ Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satır
 
 ### Baran Aktan
 - [ ] Seed ve view gelince: bütün `sql/` dosyalarını boş veritabanında çalıştır, `sql/tests/` testlerini geçir, 11 ve 12'yi işaretle.
-- [ ] Sahiplendirilmiş hayvana hâlâ yeni başvuru yapılabiliyor (ör. önceden açık kalmış sayfadan). Onaylanamıyor ama `pending` olarak kalıyor. Öneri: `application` üzerinde `BEFORE INSERT` kontrolü; `test_triggers.sql` geç başvuruyu bilerek eklediği için o test de uyarlanmalı.
 - [ ] `ekip/rapor/baran-aktan.md`: ekran görüntülerini ekle (gerçek seed verisiyle).
 
 ## Veritabanı ve uygulama (1–13)
@@ -45,7 +44,7 @@ Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satır
 - [ ] 9. Arayüzden çağrılan sorguda UNION/INTERSECT/EXCEPT · aşısı eksik hayvanlar (EXCEPT) · aşı takip ekranı · Baran Arçeken
 - [ ] 10. Aggregate + HAVING · tür bazında sahiplenme istatistiği · istatistik ekranı · Baran Arçeken
 - [ ] 11. 3 parametreli SQL fonksiyonu, en az birinde RECORD + CURSOR · `fn_recommend_animals`, `fn_shelter_report`, `fn_user_application_history` · öneriler / barınak raporu / geçmişim · Baran Aktan · *kod hazır, gerçek view ve seed ile test bekliyor*
-- [ ] 12. 2 trigger, arayüzden tetiklenir, arayüze bilgilendirme mesajı · `trg_application_approved`, `trg_animal_shelter_count` · başvuru onay / hayvan ekle-sil · Baran Aktan + Yunus · *kod hazır, gerçek view ve seed ile test bekliyor*
+- [ ] 12. 2 trigger, arayüzden tetiklenir, arayüze bilgilendirme mesajı · `trg_application_approved`, `trg_animal_shelter_count`, ek kontrol `trg_application_animal_available` · başvuru onay / hayvan ekle-sil / başvuru yap · Baran Aktan + Yunus · *kod hazır, gerçek view ve seed ile test bekliyor*
 - [ ] 13. ≥2 rol ve yetki · `admin_role`, `candidate_role` (`06_roles.sql`) + login ve `SET ROLE` · Tamer + Yunus · *kod hazır, gerçek view ve seed ile test bekliyor*
 
 ## PawMatch konu maddeleri

@@ -105,8 +105,36 @@ BEGIN
   END;
   ASSERT v_message LIKE '%daha önce karara bağlanmış%', 'T1: a decision must be final';
 
-  -- T1 negative: a late application for an adopted animal cannot be approved
-  INSERT INTO application (user_id, animal_id) VALUES (v_user3, v_animal) RETURNING application_id INTO v_late;
+  SELECT COUNT(*) INTO v_count FROM adoption ad
+    JOIN application ap ON ap.application_id = ad.application_id WHERE ap.animal_id = v_animal;
+  ASSERT v_count = 1, 'T1: there must be exactly one adoption';
+
+  -- T3 negative: nobody can apply for an adopted animal
+  v_message := NULL;
+  BEGIN
+    INSERT INTO application (user_id, animal_id) VALUES (v_user3, v_animal);
+  EXCEPTION WHEN raise_exception THEN
+    v_message := SQLERRM;
+  END;
+  ASSERT v_message = 'Bu hayvan sahiplendirilmiş, yeni başvuru yapılamaz.',
+    'T3: applying for an adopted animal must be refused, got: ' || COALESCE(v_message, 'no error');
+  SELECT COUNT(*) INTO v_count FROM application WHERE animal_id = v_animal;
+  ASSERT v_count = 2, 'T3: a refused application must not be stored';
+
+  -- T3: an unknown animal is still reported by the foreign key
+  v_message := NULL;
+  BEGIN
+    INSERT INTO application (user_id, animal_id) VALUES (v_user3, -1);
+  EXCEPTION WHEN foreign_key_violation THEN
+    v_message := 'fk';
+  END;
+  ASSERT v_message = 'fk', 'T3: unknown animal must raise a foreign key error';
+
+  -- T1 negative: a pending application for an adopted animal cannot be approved.
+  -- The animal is changed directly here, because T3 no longer lets such an
+  -- application in; it can only appear when both happen at the same moment.
+  INSERT INTO application (user_id, animal_id) VALUES (v_user3, v_second) RETURNING application_id INTO v_late;
+  UPDATE animal SET status = 'adopted' WHERE animal_id = v_second;
   v_message := NULL;
   BEGIN
     UPDATE application SET status = 'approved', decided_at = now() WHERE application_id = v_late;
@@ -114,9 +142,8 @@ BEGIN
     v_message := SQLERRM;
   END;
   ASSERT v_message LIKE '%zaten sahiplendirilmiş%', 'T1: an adopted animal must be refused';
-  SELECT COUNT(*) INTO v_count FROM adoption ad
-    JOIN application ap ON ap.application_id = ad.application_id WHERE ap.animal_id = v_animal;
-  ASSERT v_count = 1, 'T1: there must be exactly one adoption';
+  SELECT COUNT(*) INTO v_count FROM adoption WHERE application_id = v_late;
+  ASSERT v_count = 0, 'T1: a refused approval must not store an adoption';
 
   -- T1: a plain rejection changes nothing else
   UPDATE application SET status = 'rejected', decided_at = now() WHERE application_id = v_late;

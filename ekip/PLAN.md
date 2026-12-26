@@ -38,9 +38,10 @@ Genel şartlar: PostgreSQL kullanılacak. Arayüzü olan ve veritabanına bağla
   - (a) `fn_recommend_animals(user_id, species_id, max_age)`: CURSOR + RECORD ile uygun hayvanları puanlar.
   - (b) `fn_shelter_report(shelter_id)`: doluluk oranı ve sahiplenme sayıları.
   - (c) `fn_user_application_history(user_id)`: adayın başvuru geçmişi.
-- 12: İki trigger; ikisi de RAISE NOTICE ile bilgilendirme mesajı verir, arayüz bu mesajları gösterir:
+- 12: İki ana trigger (T1, T2) ve bir ek kontrol (T3). T1 ve T2 RAISE NOTICE ile bilgilendirme mesajı verir, arayüz bu mesajları gösterir:
   - T1 `trg_application_approved` (AFTER UPDATE OF status ON application): onaylanınca hayvan 'adopted' olur, `current_count` azalır, `adoption` kaydı eklenir, aynı hayvana yapılmış diğer bekleyen başvurular reddedilir. Hayvan zaten sahiplenilmişse RAISE EXCEPTION. Karara bağlanmış başvurunun durumu değiştirilemez (RAISE EXCEPTION).
   - T2 `trg_animal_shelter_count` (BEFORE INSERT OR DELETE ON animal): INSERT'te kapasite kontrolü yapar (doluysa RAISE EXCEPTION) ve sayacı artırır; DELETE'te hayvan barınaktaysa sayacı azaltır. Böylece doluluk her durumda doğru kalır.
+  - T3 `trg_application_animal_available` (BEFORE INSERT ON application): sahiplendirilmiş hayvana yeni başvuruyu engeller (RAISE EXCEPTION).
 - 13: Uygulamada `admin` (barınak personeli) ve `candidate` (aday) rolleri, farklı ekran ve yetkilerle. DB'de `admin_role` ve `candidate_role` + GRANT. Uygulama `pawmatch_app` kullanıcısıyla bağlanır, girişten sonra `SET ROLE` ile ilgili role geçer; böylece yetki farkı veritabanında da gerçekten uygulanır.
 
 ## Rapor (PDF) ve zip
@@ -59,9 +60,9 @@ Genel şartlar: PostgreSQL kullanılacak. Arayüzü olan ve veritabanına bağla
 - Rapor bölümü: ER diyagramı, tablo ekran görüntüleri, madde 2, 3, 7, 8 ve 13.
 
 ### Baran Aktan (fonksiyonlar ve trigger'lar) — madde 11, 12
-- `ekip/SQL_REFERENCE.md`'deki fonksiyon, cursor ve trigger kalıplarını çalışır. 3 fonksiyon ve 2 trigger'ın imzalarını `API_CONTRACT.md`'ye kesinleştirir.
+- `ekip/SQL_REFERENCE.md`'deki fonksiyon, cursor ve trigger kalıplarını çalışır. 3 fonksiyon ve 3 trigger'ın imzalarını `API_CONTRACT.md`'ye kesinleştirir.
 - `sql/04_functions.sql`: `fn_recommend_animals` (RECORD + CURSOR), `fn_shelter_report`, `fn_user_application_history`.
-- `sql/05_triggers.sql`: `trg_application_approved` ve `trg_animal_shelter_count` (madde 12'deki davranışlarla).
+- `sql/05_triggers.sql`: `trg_application_approved`, `trg_animal_shelter_count` ve `trg_application_animal_available` (madde 12'deki davranışlarla).
 - Her nesne için `sql/tests/` altına pozitif ve negatif test senaryosu yazar. Mesaj metinlerini Yunus'la birlikte belirler.
 - Rapor bölümü: madde 11 ve 12 (kod + arayüzde görünen mesajların ekran görüntüleri).
 

@@ -28,7 +28,7 @@ git config user.email "<GitHub e-postan>"
 
 ## 2. Görev sahipliği
 - **Tamer**: `sql/01_schema.sql` (tablolar, PK/FK, CHECK, silme kısıtları, sequence, index), `sql/06_roles.sql` (roller, GRANT), ER diyagramı, entegrasyon, rapor birleştirme, zip.
-- **Baran Aktan**: `sql/04_functions.sql` (3 fonksiyon, en az biri record + cursor), `sql/05_triggers.sql` (2 trigger + bilgilendirme mesajları), test senaryoları.
+- **Baran Aktan**: `sql/04_functions.sql` (3 fonksiyon, en az biri record + cursor), `sql/05_triggers.sql` (3 trigger + bilgilendirme mesajları), test senaryoları.
 - **Baran Arçeken**: `sql/02_seed.sql` (her tabloda ≥10 kayıt, `animal`'da yüzlerce), `sql/03_views_queries.sql` (view, arama, EXCEPT/UNION, aggregate + HAVING).
 - **Yunus**: `app/` (arayüz; teknoloji seçimi onun, ORM yok), login + rol ekranları, CRUD, arama, trigger mesajlarının gösterimi.
 - **Herkes**: kendi kısmının rapor bölümü → `ekip/rapor/<isim>.md` (kod blokları + ekran görüntüleri).
