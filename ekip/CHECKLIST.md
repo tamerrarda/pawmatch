@@ -5,15 +5,13 @@
 ## Açık işler (kişi bazında)
 Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satırı sil. Ayrıntılar `ekip/API_CONTRACT.md`'de.
 
-**Sıra:** Tamer `01_schema.sql` → Baran Arçeken `02_seed.sql`, `03_views_queries.sql` → Tamer `06_roles.sql` → tam test ve ekran görüntüleri.
-- Baran Arçeken şemayı beklemeden `PLAN.md`'deki tablolara göre yazmaya başlayabilir.
+**Sıra:** Baran Arçeken `02_seed.sql`, `03_views_queries.sql` → tam test ve ekran görüntüleri.
+- `01_schema.sql` ve `06_roles.sql` hazır. `06_roles.sql`, `03_views_queries.sql` gelene kadar `v_adoptable_animals` olmadığı için hata verir.
 - Yunus'un aşağıdaki işleri kimseyi beklemiyor. Ekran görüntüleri onlardan sonra alınmalı, yoksa tablolarda ham sütun adları görünür.
-- `04_functions.sql` ve `05_triggers.sql` hazır, ama yalnızca `PLAN.md`'ye göre yazılmış geçici bir şemayla test edildi. `01_schema.sql` gelene kadar `05_triggers.sql` boş veritabanında hata verir.
+- `04_functions.sql` ve `05_triggers.sql` gerçek şemayla ve geçici bir seed/view ile test edildi; `sql/tests/` PostgreSQL 16 ve 18'de geçiyor.
 
 ### Tamer
-- [ ] `01_schema.sql`: herkesin önünü açan ilk iş. Sütun uzunlukları, varsayılan değerler ve `gender` değerleri için `API_CONTRACT.md` → "Şemadan beklenenler".
-- [ ] `01_schema.sql`: aynı adayın aynı hayvana iki kez başvurmasını şu an hiçbir kural engellemiyor. Öneri: `CREATE UNIQUE INDEX ... ON application (user_id, animal_id) WHERE status = 'pending';`. Testler bu kuralla da geçiyor.
-- [ ] `06_roles.sql`: `API_CONTRACT.md` → "Veritabanı yetkileri" listesi. Bütün ekranlar bu yetkilerle denendi.
+- [ ] Seed gelince: madde 7 için `EXPLAIN ANALYZE` çıktısını al, 3NF kontrolünü yap.
 
 ### Baran Arçeken
 - [ ] `02_seed.sql`: `API_CONTRACT.md` → "Seed verisinden beklenenler" (bcrypt şifre, yüzde olarak doluluk, tutarlı sayaçlar).
@@ -32,18 +30,18 @@ Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satır
 
 ## Veritabanı ve uygulama (1–13)
 - [ ] 1. ≥4 tablo, her tabloda ≥10 kayıt · 9 tablo, `02_seed.sql` · — · Baran Arçeken
-- [ ] 2. PK ve FK kısıtları · `01_schema.sql` · — · Tamer
-- [ ] 3. Silme kısıtı (RESTRICT/CASCADE) + sayı kısıtı (CHECK) · `01_schema.sql` · hayvan silme denemesinde hata mesajı · Tamer
+- [x] 2. PK ve FK kısıtları · `01_schema.sql` · — · Tamer
+- [ ] 3. Silme kısıtı (RESTRICT/CASCADE) + sayı kısıtı (CHECK) · `01_schema.sql` · hayvan silme denemesinde hata mesajı · Tamer · *kısıtlar hazır, PostgreSQL 18 mesajı `pgErrors.js`'i bekliyor*
 - [ ] 4. Arayüzden INSERT, UPDATE, DELETE · hayvan ekle / başvuru onayla / başvuru geri çek · Yunus
 - [ ] 5. Arayüzden girilen değere göre listeleme · hayvan arama (tür, yaş aralığı) · Baran Arçeken + Yunus
 - [ ] 6. Arayüzden çağrılan bir VIEW · `v_adoptable_animals` · aday ana sayfa · Baran Arçeken
-- [ ] 7. INDEX + arama bu index'i kullanıyor (EXPLAIN ANALYZE kanıtı) · `idx_animal_species_age` · arama ekranı · Tamer
-- [ ] 8. SEQUENCE + arayüzden insert'te otomatik değer · `animal_id_seq` · hayvan ekle · Tamer
+- [ ] 7. INDEX + arama bu index'i kullanıyor (EXPLAIN ANALYZE kanıtı) · `idx_animal_species_age` · arama ekranı · Tamer · *index hazır, kanıt için seed bekliyor*
+- [x] 8. SEQUENCE + arayüzden insert'te otomatik değer · `animal_id_seq` · hayvan ekle · Tamer
 - [ ] 9. Arayüzden çağrılan sorguda UNION/INTERSECT/EXCEPT · aşısı eksik hayvanlar (EXCEPT) · aşı takip ekranı · Baran Arçeken
 - [ ] 10. Aggregate + HAVING · tür bazında sahiplenme istatistiği · istatistik ekranı · Baran Arçeken
 - [ ] 11. 3 parametreli SQL fonksiyonu, en az birinde RECORD + CURSOR · `fn_recommend_animals`, `fn_shelter_report`, `fn_user_application_history` · öneriler / barınak raporu / geçmişim · Baran Aktan · *kod hazır, gerçek şemayla test bekliyor*
 - [ ] 12. 2 trigger, arayüzden tetiklenir, arayüze bilgilendirme mesajı · `trg_application_approved`, `trg_animal_shelter_count` · başvuru onay / hayvan ekle-sil · Baran Aktan + Yunus · *kod hazır, gerçek şemayla test bekliyor*
-- [ ] 13. ≥2 rol ve yetki · `admin_role`, `candidate_role` (`06_roles.sql`) + login ve `SET ROLE` · Tamer + Yunus
+- [ ] 13. ≥2 rol ve yetki · `admin_role`, `candidate_role` (`06_roles.sql`) + login ve `SET ROLE` · Tamer + Yunus · *kod hazır, gerçek view ve seed ile test bekliyor*
 
 ## PawMatch konu maddeleri
 - [ ] Hayvanlar tür, yaş, aşı durumu ve sağlık bilgileriyle kaydedilir.
