@@ -1,6 +1,6 @@
 # Rapor bölümü: Madde 11 ve 12 (Baran Aktan)
 
-> Taslak. Ekran görüntüleri, Yunus'un `labels.js` işinden sonra eklenecek. Kod blokları `sql/04_functions.sql` ve `sql/05_triggers.sql` ile aynıdır; o dosyalar değişirse burası da güncellenmeli.
+Kod blokları `sql/04_functions.sql` ve `sql/05_triggers.sql` ile aynıdır; o dosyalar değişirse burası da güncellenmeli. Ekran görüntüleri `ekip/rapor/ekran/` klasöründe, deneme verisiyle (`sql/02_seed.sql`) alındı.
 
 ## Madde 11: Parametre alan üç SQL fonksiyonu
 
@@ -109,7 +109,9 @@ END;
 $$;
 ```
 
-> **Ekran görüntüsü eklenecek:** "Bana önerilenler" ekranı, tür ve yaş seçilmiş halde
+Tür "Kedi", en büyük yaş 5 seçildiğinde listenin başı:
+
+![Bana önerilenler](ekran/aktan-1-oneriler.png)
 
 ### 11b. `fn_shelter_report`: barınak raporu
 
@@ -163,7 +165,9 @@ END;
 $$;
 ```
 
-> **Ekran görüntüsü eklenecek:** "Barınak raporu" ekranı
+"Umut Patileri Barınağı" seçildiğinde:
+
+![Barınak raporu](ekran/aktan-2-barinak-raporu.png)
 
 ### 11c. `fn_user_application_history`: adayın başvuru geçmişi
 
@@ -202,7 +206,9 @@ END;
 $$;
 ```
 
-> **Ekran görüntüsü eklenecek:** "Başvurularım" ekranı
+Durum "Bekliyor" seçildiğinde:
+
+![Başvurularım](ekran/aktan-3-basvurularim.png)
 
 ## Madde 12: Trigger'lar ve arayüze dönen mesajlar
 
@@ -294,7 +300,9 @@ EXECUTE FUNCTION trgf_application_approved();
 
 **Örnek mesaj:** `Dost sahiplendirildi. Bozkır Dostları Barınağı doluluğu: 32/60 (%53.3).`
 
-> **Ekran görüntüsü eklenecek:** onay sonrası "Sistem bildirimi"
+Aynı hayvan için bekleyen ikinci bir başvuru da vardı; trigger onu reddetti ve bildirdi:
+
+![Onay sonrası sistem bildirimi](ekran/aktan-4-onay-bildirimi.png)
 
 ### 12b. `trg_animal_shelter_count`: kapasite kontrolü ve sayaç
 
@@ -367,9 +375,13 @@ EXECUTE FUNCTION trgf_animal_shelter_count();
 - `Limon barınağa eklendi. Umut Patileri Barınağı doluluğu: 53/95 (%55.8).`
 - `Karadeniz Pati Barınağı dolu (38/38), yeni hayvan eklenemez.`
 
-> **Ekran görüntüsü eklenecek:** hayvan ekleme bildirimi
+Hayvan eklenince:
 
-> **Ekran görüntüsü eklenecek:** dolu barınağa ekleme hatası
+![Hayvan ekleme bildirimi](ekran/aktan-5-hayvan-eklendi.png)
+
+Barınak doluyken:
+
+![Dolu barınağa ekleme hatası](ekran/aktan-6-barinak-dolu.png)
 
 ### 12c. `trg_application_animal_available`: sahiplendirilmiş hayvana başvuru kontrolü
 
@@ -403,7 +415,9 @@ EXECUTE FUNCTION trgf_application_animal_available();
 
 **Mesaj:** `Bu hayvan sahiplendirilmiş, yeni başvuru yapılamaz.`
 
-> **Ekran görüntüsü eklenecek:** sahiplendirilmiş hayvana başvuru hatası
+Aday sayfayı hayvan sahiplendirilmeden önce açmış, başvuruyu sonra göndermiştir:
+
+![Sahiplendirilmiş hayvana başvuru hatası](ekran/aktan-7-sahiplendirilmis-hayvan.png)
 
 ### `current_count` neden saklanıyor?
 

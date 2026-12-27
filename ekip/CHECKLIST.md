@@ -5,23 +5,30 @@
 ## Açık işler (kişi bazında)
 Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satırı sil. Ayrıntılar `ekip/API_CONTRACT.md`'de.
 
-**Sıra:** Tamer entegrasyon testini tamamladı, Yunus'un düzeltmeleri bitti. Sırada ekran görüntüleri ve rapor var.
+**Sıra:** Yunus ekran görüntülerini yeniler ve küçük düzeltmeleri yapar → Tamer ve Baran Arçeken kendi raporlarını kontrol eder → Tamer PDF'i ve zip'i hazırlar. Görüntüler çekildikten sonra arayüzün görünümü değiştirilmemeli.
 - **Herkes:** `06_roles.sql` yüklendikten sonra kendi bilgisayarında `pawmatch_app` için parola belirleyip `.env`'e yazmalı (`README.md` → "Getting started").
 - Mevcut veritabanı olanlar: başvuru filtresi ve aşı kaydı için `04_functions.sql` ve `06_roles.sql` yeniden çalıştırılmalı (`README.md` → "Updating an existing database"), sonra uygulama yeniden başlatılmalı.
-- `labels.js` güncellendi: fonksiyon sonuçlarının tablolarında artık Türkçe başlıklar görünüyor, ekran görüntüleri alınabilir.
-- Tam test yapıldı (Tamer, gerçek seed ve view ile, PostgreSQL 16 ve 18): bütün `sql/` dosyaları boş veritabanına yükleniyor, `sql/tests/` geçiyor, arayüz baştan sona çalışıyor. PostgreSQL 18'deki `23001` kodu artık `pgErrors.js`'te `23503` ile aynı mesajı veriyor. Yunus PostgreSQL 17 ile yeniden denedi.
+- Tam test yapıldı (Tamer, gerçek seed ve view ile, PostgreSQL 16 ve 18): bütün `sql/` dosyaları boş veritabanına yükleniyor, `sql/tests/` geçiyor, arayüz baştan sona çalışıyor. PostgreSQL 18'deki `23001` kodu artık `pgErrors.js`'te `23503` ile aynı mesajı veriyor. Yunus PostgreSQL 17 ile yeniden denedi. Baran Aktan, PR #19 dahil son hali PostgreSQL 16 ve 18'de baştan sona denedi: testler geçiyor, arayüz iki sürümde aynı sonucu veriyor.
 
 ### Tamer
-- [ ] Rapor PDF'i ve zip (`ekip/rapor/tamer.md` hazır, dört bölüm birleştirilecek).
+- [ ] `14-hayvan-eklendi.png` yeniden çekilince `tamer.md` madde 8'deki "#600'den sonra #658" cümlesini yeni görüntüdeki numaraya göre düzelt.
+- [ ] Rapor PDF'i ve zip (`ekip/rapor/tamer.md` hazır, dört bölüm birleştirilecek). Görüntüler yenilendikten sonra.
 - [ ] 9 tablonun pgAdmin ekran görüntüleri (rapor için, kodu beklemez).
 - [ ] Kod bitince: `pawmatch_schema.sql` (`sql/0*.sql` dosyaları sırayla tek dosyada), boş veritabanında dene.
 
 ### Yunus
-- [ ] Başvuru filtresi ve aşı kaydı iki ekranı değiştirdi: `ekip/rapor/ekran/` içindeki `05`, `06`, `09` ve `21` numaralı görüntüleri yeniden al.
+- [ ] `ekip/rapor/ekran/` içindeki 27 görüntüyü yeniden çek: hepsi PR #18'deki yeni logo ve tasarımdan önce alındı. Dosya adları ve girilen değerler (tür, yaş, aşı, eşik) aynı kalsın; raporlar bunlara göre yazıldı.
+- [ ] `app/src/db.js`: `pool.on('error', ...)` ekle. Şu an uygulama açıkken PostgreSQL kapanır veya yeniden başlarsa uygulama da kapanıyor. Ekledikten sonra PostgreSQL'i yeniden başlatıp dene.
+- [ ] `ekip/rapor/yunus.md` → "Kurulum" 3. adım: deneme hesaplarını doğrudan yaz. Şu an `ekip/API_CONTRACT.md`'ye yönlendiriyor, `ekip/` ise zip'e girmiyor.
+- [ ] `app/src/pgErrors.js`: aynı hayvana ikinci başvuruda yalnızca "Bu kayıt zaten mevcut." çıkıyor. `CONSTRAINT_MESSAGES`'a `idx_application_one_pending` için açık bir mesaj ekle (örneğin "Bu hayvan için zaten bekleyen bir başvurunuz var.").
+- [ ] Artık kullanılmayan `app/public/img/mascot-dog.png` ve `app/public/models/dog.glb` dosyalarını sil (önce Baran Arçeken'e sor).
 - `ekip/rapor/yunus.md` hazır; arayüz ekran görüntüleri `ekip/rapor/ekran/` klasöründe, diğer maddeler için de kullanılabilir (liste `yunus.md`'nin sonunda).
 
 ### Baran Aktan
-- [ ] `ekip/rapor/baran-aktan.md`: ekran görüntülerini ekle (`ekip/rapor/ekran/` klasöründe hazır).
+- `ekip/rapor/baran-aktan.md` hazır. 7 görüntüsü yeni tasarımla çekildi (`ekip/rapor/ekran/aktan-*.png`); numaralı görüntülerden bağımsızdır, yeniden çekilmesi gerekmez.
+
+### Baran Arçeken
+- [ ] Görüntüler yenilenince `ekip/rapor/baran-arceken.md` içindeki 4 görüntünün metne uyduğunu kontrol et.
 
 ## Veritabanı ve uygulama (1–13)
 - [x] 1. ≥4 tablo, her tabloda ≥10 kayıt · 9 tablo, `02_seed.sql` · — · Baran Arçeken
