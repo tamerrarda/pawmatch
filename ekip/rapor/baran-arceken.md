@@ -1,6 +1,6 @@
 # Rapor bölümü: Madde 1, 5, 6, 9 ve 10 (Baran Arçeken)
 
-> Taslak. Ekran görüntüleri eklenecek. Kod blokları `sql/02_seed.sql` ve `sql/03_views_queries.sql` ile aynıdır; o dosyalar değişirse burası da güncellenmeli.
+Kod blokları `sql/02_seed.sql`, `sql/03_views_queries.sql` ve `app/src/queries.js` ile aynıdır; o dosyalar değişirse burası da güncellenmeli. Ekran görüntüleri `ekip/rapor/ekran/` klasöründen.
 
 ## Madde 1: Tablolar ve kayıtlar
 
@@ -62,9 +62,13 @@ SELECT * FROM v_adoptable_animals
 WHERE species_id = $1 AND age BETWEEN $2 AND $3;
 ```
 
+Tür "Kedi", yaş 0-5 girildiğinde:
+
+![Arama sonuçları](ekran/03-arama-sonuclari.png)
+
 ## Madde 6: View
 
-**Senaryo:** Aday ana sayfası, yuva bekleyen bütün hayvanları barınak ve şehir bilgisiyle gösterir. View, üç tablonun birleşimini ve `in_shelter` koşulunu tek yerde toplar; ana sayfa ve arama aynı tanımı kullanır.
+**Senaryo:** Aday ana sayfası, yuva bekleyen bütün hayvanları barınak ve şehir bilgisiyle gösterir. View, üç tablonun birleşimini ve `in_shelter` koşulunu tek yerde toplar; ana sayfa ve arama aynı tanımı kullanır. Ana sayfa sonucu 24'er hayvanlık sayfalar halinde listeler.
 
 **Ekran:** `/animals`
 
@@ -77,6 +81,16 @@ JOIN species s  ON s.species_id = a.species_id
 JOIN shelter sh ON sh.shelter_id = a.shelter_id
 WHERE a.status = 'in_shelter';
 ```
+
+Ana sayfanın çalıştırdığı sorgu (`$1` = sayfa boyu, `$2` = başlangıç):
+
+```sql
+SELECT * FROM v_adoptable_animals
+ORDER BY animal_id
+LIMIT $1 OFFSET $2;
+```
+
+![Aday ana sayfa](ekran/02-aday-ana-sayfa.png)
 
 ## Madde 9: EXCEPT
 
@@ -98,6 +112,10 @@ JOIN shelter sh ON sh.shelter_id = a.shelter_id
 ORDER BY a.intake_date, a.animal_id;
 ```
 
+"Kuduz" aşısı seçildiğinde:
+
+![Aşı takibi](ekran/22-asi-takibi.png)
+
 ## Madde 10: Aggregate fonksiyon ve HAVING
 
 **Senaryo:** Personel hangi türlerin daha çok sahiplenildiğini ve ortalama kaç gün beklediğini görür. Girilen eşik `HAVING` ile uygulanır: çok az sahiplenilen türlerin ortalaması yanıltıcı olacağı için listeden çıkarılabilir.
@@ -116,3 +134,7 @@ GROUP BY s.species_id, s.name
 HAVING COUNT(*) >= $1
 ORDER BY adoptions DESC, avg_wait_days;
 ```
+
+En az sahiplenme sayısı 1 girildiğinde:
+
+![Sahiplenme istatistikleri](ekran/23-istatistik.png)

@@ -16,9 +16,6 @@ Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satır
 - [ ] 9 tablonun pgAdmin ekran görüntüleri (rapor için, kodu beklemez).
 - [ ] Kod bitince: `pawmatch_schema.sql` (`sql/0*.sql` dosyaları sırayla tek dosyada), boş veritabanında dene.
 
-### Baran Arçeken
-- [ ] `ekip/rapor/baran-arceken.md`: ekran görüntülerini ekle (`ekip/rapor/ekran/` klasöründe hazır).
-
 ### Yunus
 - [ ] Başvuru filtresi ve aşı kaydı iki ekranı değiştirdi: `ekip/rapor/ekran/` içindeki `05`, `06`, `09` ve `21` numaralı görüntüleri yeniden al.
 - `ekip/rapor/yunus.md` hazır; arayüz ekran görüntüleri `ekip/rapor/ekran/` klasöründe, diğer maddeler için de kullanılabilir (liste `yunus.md`'nin sonunda).
