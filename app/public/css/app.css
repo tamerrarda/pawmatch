@@ -261,7 +261,8 @@ td.actions > * { display: inline-flex; gap: .45rem; vertical-align: middle; marg
 .mascot:active { cursor: grabbing; }
 .mascot:focus-visible { outline: 3px solid currentColor; outline-offset: -4px; border-radius: 16px; }
 .mascot canvas { width: 100% !important; height: 100% !important; display: block; align-self: stretch; justify-self: stretch; }
-/* The home and login greetings each contain 18 frames of Merhaba.
+/* The home and login greetings each contain 18 frames of Merhaba. Only the first
+   one shows until the 3D puppy takes over; the strip plays if WebGL is unavailable.
    The 88% anchor matches the paw line in the WebGL resize handler. */
 .puppy-intro {
   position: absolute;
@@ -278,9 +279,10 @@ td.actions > * { display: inline-flex; gap: .45rem; vertical-align: middle; marg
   width: 1800%;
   max-width: none;
   height: 100%;
-  animation: greet 1.125s steps(18, jump-none) infinite alternate;
+  animation: greet 1.125s steps(18, jump-none) infinite alternate paused;
 }
-.login-hero .puppy-intro img { animation-duration: .75s; will-change: transform; }
+.login-hero .puppy-intro img { animation-duration: .75s; }
+.puppy-intro.is-playing img { animation-play-state: running; }
 @keyframes greet { to { transform: translateX(calc(-100% * 17 / 18)); } }
 @media (prefers-reduced-motion: reduce) { .puppy-intro img { animation: none; } }
 .mascot-hint { text-align: center; font-size: .82rem; font-weight: 700; }

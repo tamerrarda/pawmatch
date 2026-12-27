@@ -6,18 +6,27 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { addCollar, addContacts, softenCoat } from './puppy-room.js';
 import { addPuppyFur } from './puppy-fur.js';
 
+// Resolves once the GPU has really finished the work queued so far.
+function gpuIdle(gl) {
+  const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  gl.flush();
+  return new Promise((resolve) => {
+    (function poll() {
+      if (gl.isContextLost() || gl.getSyncParameter(sync, gl.SYNC_STATUS) === gl.SIGNALED) resolve();
+      else requestAnimationFrame(poll);
+    })();
+  });
+}
+
+// A busy GPU may never report that it is ready; carry on after a while.
+const atMost = (ms, work) => Promise.race([work, new Promise((resolve) => setTimeout(resolve, ms))]);
+
 async function start(el) {
   const login = !!el.closest('.login-hero');
   // Keep a tap made during the greeting until the skeleton is ready.
   let queuedPaw = false;
   const queuePaw = () => { queuedPaw = true; };
   el.addEventListener('click', queuePaw, { once: true });
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 1.0;
-
   const scene = new THREE.Scene();
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   // Use direct window and bounce lighting so the first frame doesn't need
@@ -32,6 +41,13 @@ async function start(el) {
   scene.add(key, rim, fill);
 
   const gltf = await loader.loadAsync('/models/dog-animated.glb');
+  const intro = el.querySelector('.puppy-intro img');
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.0;
+
   const model = gltf.scene;
   let coat;
   model.traverse((o) => {
@@ -203,23 +219,16 @@ async function start(el) {
     }
     renderer.render(scene, camera);
   }
-  // Prepare shaders while the CSS greeting keeps playing. Match the visible
-  // frame before replacing it, including on a slow first visit.
-  await renderer.compileAsync(scene, camera);
-  // Warm the textures and the fur draw before replacing the login greeting.
-  if (login) renderer.render(scene, camera);
-  await new Promise(requestAnimationFrame);
-  const intro = el.querySelector('.puppy-intro img');
-  if (login && !staticPose) {
-    // Match the actual step on screen, even on the reverse leg of the strip.
-    // Login uses frames 21–38 at 24 fps, past the initial blink and head snap.
-    intro.getAnimations()[0]?.pause();
-    const matrix = new DOMMatrixReadOnly(getComputedStyle(intro).transform);
-    const frame = Math.round(-matrix.m41 / Math.max(1, intro.parentElement.getBoundingClientRect().width));
-    welcome.time = (21 + THREE.MathUtils.clamp(frame, 0, 17)) / 24;
-  } else if (!login) {
-    const progress = intro?.getAnimations()[0]?.effect.getComputedTiming().progress ?? 0;
-    welcome.time = Math.min(17, Math.floor(progress * 18)) / 16;
+  // Prepare shaders, textures and the fur draw behind the still picture. This
+  // blocks the GPU for a moment, so nothing on screen may be moving meanwhile.
+  await atMost(2500, renderer.compileAsync(scene, camera));
+  renderer.render(scene, camera);
+  await atMost(1500, gpuIdle(renderer.getContext()));
+  if (!staticPose) {
+    // Start from the pose in the picture and ease into the movement. Login
+    // starts at frame 21 of 24 fps, past the initial blink and head snap.
+    welcome.time = login ? 21 / 24 : 0;
+    welcome.warp(0, 1, 0.5);
   }
   previous = performance.now();
   render(previous);
@@ -240,7 +249,8 @@ async function start(el) {
 const host = document.querySelector('[data-mascot]');
 if (host) start(host).catch((err) => {
   console.warn('mascot-glb:', err);
-  // Keep the matching animated greeting if WebGL is unavailable.
+  // Play the matching picture strip instead if WebGL is unavailable.
+  host.querySelector('.puppy-intro')?.classList.add('is-playing');
   host.removeAttribute('tabindex');
   host.setAttribute('role', 'img');
   host.setAttribute('aria-label', 'Golden retriever yavrusu');
