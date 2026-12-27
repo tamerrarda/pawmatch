@@ -16,13 +16,13 @@ Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satır
 - [ ] Kod bitince: `pawmatch_schema.sql` (`sql/0*.sql` dosyaları sırayla tek dosyada), boş veritabanında dene.
 
 ### Baran Arçeken
-- [ ] `ekip/rapor/baran-arceken.md`: ekran görüntülerini ekle (Yunus'un `labels.js` işinden sonra).
+- [ ] `ekip/rapor/baran-arceken.md`: ekran görüntülerini ekle (`ekip/rapor/ekran/` klasöründe hazır).
 
 ### Yunus
-- [ ] `ekip/rapor/yunus.md`: madde 4 ve 13 (uygulama tarafı) ile genel arayüz ekran görüntüleri.
+- Açık işi yok. `ekip/rapor/yunus.md` hazır; arayüz ekran görüntüleri `ekip/rapor/ekran/` klasöründe, diğer maddeler için de kullanılabilir (liste `yunus.md`'nin sonunda).
 
 ### Baran Aktan
-- [ ] `ekip/rapor/baran-aktan.md`: ekran görüntülerini ekle (Yunus'un `labels.js` işinden sonra).
+- [ ] `ekip/rapor/baran-aktan.md`: ekran görüntülerini ekle (`ekip/rapor/ekran/` klasöründe hazır).
 
 ## Veritabanı ve uygulama (1–13)
 - [x] 1. ≥4 tablo, her tabloda ≥10 kayıt · 9 tablo, `02_seed.sql` · — · Baran Arçeken
@@ -45,7 +45,7 @@ Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satır
 - [ ] Her sahiplenme sonrası doluluk oranı ve sahiplenme istatistikleri güncellenir.
 
 ## Rapor (PDF)
-- [ ] ER diyagramı (ders notasyonu) · `ekip/rapor/er-diyagrami.drawio` ve `.png` · Tamer · *hazır; Baran Aktan ve Baran Arçeken onayladı, Yunus'un onayı bekleniyor*
+- [x] ER diyagramı (ders notasyonu) · `ekip/rapor/er-diyagrami.drawio` ve `.png` · Tamer · *Baran Aktan, Baran Arçeken ve Yunus onayladı*
 - [ ] Her tablonun ekran görüntüsü
 - [ ] Madde 1–13 için kod blokları (+ ilgili arayüz ekran görüntüsü)
 

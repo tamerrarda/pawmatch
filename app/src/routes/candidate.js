@@ -6,7 +6,9 @@ import { requireRole } from './auth.js';
 import { page, action, intField, textField, ValidationError } from '../http.js';
 
 export const candidateRouter = Router();
-candidateRouter.use(requireRole('candidate'));
+// Guard only the candidate paths, so an unknown address reaches the 404 page
+// instead of answering 403 to staff.
+candidateRouter.use(['/animals', '/recommendations', '/applications'], requireRole('candidate'));
 
 const PAGE_SIZE = 24;
 
