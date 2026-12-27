@@ -12,7 +12,7 @@ Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satır
 - Tam test yapıldı (Tamer, gerçek seed ve view ile, PostgreSQL 16 ve 18): bütün `sql/` dosyaları boş veritabanına yükleniyor, `sql/tests/` geçiyor, arayüz baştan sona çalışıyor. PostgreSQL 18'deki `23001` kodu artık `pgErrors.js`'te `23503` ile aynı mesajı veriyor. Yunus PostgreSQL 17 ile yeniden denedi.
 
 ### Tamer
-- [ ] Kod bitince: `ekip/rapor/tamer.md` (ER, madde 2, 3, 7, 8, 13; madde 7 kanıtı ve 3NF kontrolü `ekip/rapor/tamer-notlar.md`'de), ardından rapor PDF'i ve zip.
+- [ ] Rapor PDF'i ve zip (`ekip/rapor/tamer.md` hazır, dört bölüm birleştirilecek).
 - [ ] 9 tablonun pgAdmin ekran görüntüleri (rapor için, kodu beklemez).
 - [ ] Kod bitince: `pawmatch_schema.sql` (`sql/0*.sql` dosyaları sırayla tek dosyada), boş veritabanında dene.
 
