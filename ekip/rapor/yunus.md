@@ -103,7 +103,7 @@ Karara bağlanmış bir başvurunun durumu değiştirilemez:
 
 ### UPDATE: sağlık kaydı düzenlenir
 
-**Senaryo:** Personel bir hayvanın sağlık kayıtları sayfasında açıklamayı değiştirip "Güncelle"ye basar. Aynı sayfadan yeni kayıt da eklenir; kayıt numarası hayvana göre sırayla verilir (`health_record` zayıf varlık).
+**Senaryo:** Personel bir hayvanın sağlık kayıtları sayfasında açıklamayı değiştirip "Güncelle"ye basar. Aynı sayfadan yeni kayıt da eklenir; kayıt numarası hayvana göre sırayla verilir (`health_record` zayıf varlık). Sayfanın altında hayvanın aşıları listelenir, eksik bir aşı tarihiyle kaydedilebilir.
 
 ```sql
 UPDATE health_record SET description = $3
@@ -245,7 +245,7 @@ Madde sorumluları kendi bölümlerinde bu görüntüleri kullanabilir.
 | 10 | Tür bazında sahiplenme istatistiği (HAVING) | `ekran/23-istatistik.png` |
 | 11a | Bana önerilenler (`fn_recommend_animals`) | `ekran/08-oneriler.png` |
 | 11b | Barınak raporu (`fn_shelter_report`) | `ekran/24-barinak-raporu.png` |
-| 11c | Başvurularım (`fn_user_application_history`) | `ekran/09-basvuru-gecmisi.png` |
+| 11c | Başvurularım, durum filtresiyle (`fn_user_application_history`) | `ekran/09-basvuru-gecmisi.png` |
 | 12 | T1 onay bildirimi, T2 ekleme/silme bildirimi ve "dolu" hatası, T3 başvuru engeli | `ekran/19-…`, `ekran/14-…`, `ekran/17-…`, `ekran/15-…`, `ekran/07-…` |
 | 3 | RESTRICT: başvurusu olan hayvan silinemez | `ekran/16-silme-engellendi.png` |
 
