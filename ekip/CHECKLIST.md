@@ -25,7 +25,6 @@ Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satır
 - `ekip/rapor/yunus.md` hazır; arayüz ekran görüntüleri `ekip/rapor/ekran/` klasöründe, diğer maddeler için de kullanılabilir (liste `yunus.md`'nin sonunda).
 
 ### Baran Aktan
-- [ ] `sql/05_triggers.sql`'e iki ek kontrol eklendi (T4 `trg_check_applicant`, T5 `trg_check_promotion`) ve rapora 12d, 12e olarak yazıldı. Oku; sunumda sorulabilir, özellikle `SECURITY DEFINER` ve `FOR SHARE`.
 - `ekip/rapor/baran-aktan.md` hazır. 7 görüntüsü yeni tasarımla çekildi (`ekip/rapor/ekran/aktan-*.png`); numaralı görüntülerden bağımsızdır, yeniden çekilmesi gerekmez.
 
 ### Baran Arçeken
