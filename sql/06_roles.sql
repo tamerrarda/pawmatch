@@ -3,7 +3,8 @@
 -- candidate_role with SET ROLE after login, so PostgreSQL enforces the
 -- difference between the two profiles.
 -- Functions and triggers run with the caller's privileges, so each role also
--- gets what they read and write.
+-- gets what they read and write. The one exception is trgf_check_applicant
+-- (05_triggers.sql), which runs with its owner's privileges.
 SET client_encoding = 'UTF8';
 
 -- All or nothing: if a statement fails (for example because a view is missing),
@@ -33,9 +34,13 @@ REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM admin_role, candidate_role, pa
 
 
 -- Req 13: the login user. INHERIT FALSE: it has no privileges of the two roles
--- until it runs SET ROLE. Before login it can only read app_user.
+-- until it runs SET ROLE. Before login it can only read app_user and add a
+-- candidate: role is not in the INSERT list, so it keeps its default and nobody
+-- can sign up as admin. The first staff accounts are added by the database owner;
+-- staff can then promote candidates.
 GRANT admin_role, candidate_role TO pawmatch_app WITH INHERIT FALSE;
 GRANT SELECT ON app_user TO pawmatch_app;
+GRANT INSERT (full_name, email, password_hash) ON app_user TO pawmatch_app;
 
 
 -- Req 13: shelter staff.
@@ -46,7 +51,7 @@ GRANT SELECT, INSERT ON adoption TO admin_role;
 GRANT SELECT, INSERT, UPDATE ON health_record TO admin_role;
 GRANT SELECT ON species, vaccine TO admin_role;
 GRANT SELECT, INSERT ON animal_vaccine TO admin_role;         -- record a vaccine; no UPDATE or DELETE
-GRANT SELECT (user_id, full_name) ON app_user TO admin_role;  -- not password_hash
+GRANT SELECT (user_id, full_name, email, role), UPDATE (role) ON app_user TO admin_role;  -- not password_hash
 
 
 -- Req 13: adoption candidates.

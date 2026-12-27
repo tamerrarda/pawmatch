@@ -152,7 +152,7 @@ const CODE_MESSAGES = {
 
 Veritabanı tarafı (`admin_role`, `candidate_role` ve GRANT'ler) Tamer'in bölümünde, `sql/06_roles.sql` içinde. Uygulama tarafı üç adımdan oluşur.
 
-**1. Giriş.** Uygulama veritabanına `pawmatch_app` kullanıcısıyla bağlanır. Bu kullanıcı yalnızca giriş sorgusunu çalıştırabilir. Şifre veritabanında bcrypt özeti olarak durur ve uygulamada kontrol edilir; kullanıcının rolü oturuma yazılır.
+**1. Giriş.** Uygulama veritabanına `pawmatch_app` kullanıcısıyla bağlanır. Bu kullanıcı yalnızca giriş ve kayıt sorgularını çalıştırabilir. Şifre veritabanında bcrypt özeti olarak durur ve uygulamada kontrol edilir; kullanıcının rolü oturuma yazılır.
 
 ```sql
 SELECT user_id, full_name, role, password_hash
@@ -163,12 +163,20 @@ FROM app_user WHERE email = $1;
 if (!row || !(await bcrypt.compare(password, row.password_hash))) {
   return fail('E-posta veya şifre hatalı.');
 }
-req.session.regenerate((err) => {
+startSession(req, row, (err) => {       // new session id, stores id, name and role
   if (err) return fail('Oturum açılamadı, tekrar deneyin.');
-  req.session.user = { id: row.user_id, name: row.full_name, role: row.role };
   res.redirect(homeFor(req.session.user));
 });
 ```
+
+Yeni adaylar "Kayıt ol" ekranından hesap açar. Şifre en az 8 karakter olmalı, harf ve rakam içermeli ve iki kez aynı yazılmalıdır. Kurallar yazarken ekranda gösterilir, sunucuda da yeniden kontrol edilir; ikisi de `app/public/js/auth-rules.js` dosyasını kullanır. Rol formdan alınmaz: sorguda `role` sütunu yoktur, veritabanı varsayılan `'candidate'` değerini yazar. `pawmatch_app` kullanıcısının bu sütuna yazma yetkisi olmadığı için arayüzden admin hesabı açılamaz; ilk personel hesapları veritabanından eklenir.
+
+```sql
+INSERT INTO app_user (full_name, email, password_hash)
+VALUES ($1, $2, $3) RETURNING user_id, full_name, role;
+```
+
+![Kayıt ekranı](ekran/28-kayit.png)
 
 **2. Her istekte `SET ROLE`.** Girişten sonraki her istek havuzdan kendi bağlantısını alır, önce kullanıcının veritabanı rolüne geçer, iş bitince `RESET ROLE` yapar. Böylece yetki farkı yalnızca arayüzde değil, PostgreSQL'in kendisinde de uygulanır: aday rolüyle çalışan bir sorgu `animal` tablosuna yazamaz, şifre sütununu okuyamaz. Rol adı parametre alamadığı için yalnızca bu iki sabit ad kullanılır.
 
@@ -204,15 +212,29 @@ export async function withRole(appRole, fn) {
 }
 ```
 
-**3. Ekran koruması.** Her ekran grubu yalnızca kendi rolüne açılır. Giriş yapmamış kullanıcı giriş sayfasına, yanlış roldeki kullanıcı "Yetkisiz" sayfasına yönlendirilir.
+**3. Ekran koruması.** Her ekran grubu yalnızca kendi rolüne açılır. Rol her istekte veritabanından yeniden okunur; verilen veya geri alınan yetki, kişi çıkış yapmadan geçerli olur. Giriş yapmamış kullanıcı giriş sayfasına, yanlış roldeki kullanıcı "Yetkisiz" sayfasına yönlendirilir.
 
 ```js
 export function requireRole(role) {
-  return (req, res, next) => {
+  return async (req, res, next) => {
     const user = req.session.user;
     if (!user) {
       flash(req, 'notice', 'Devam etmek için giriş yapın.');
       return res.redirect('/login');
+    }
+    // The role may have changed since login, so it is read again on every request.
+    let row;
+    try {
+      ({ rows: [row] } = await queryAsApp(q.CURRENT_ROLE, [user.id]));
+    } catch (err) {
+      console.warn(err.message);
+      return res.status(500).render('error', { status: 500, title: 'Bir şeyler ters gitti', message: toTurkishMessage(err) });
+    }
+    if (!row) return req.session.destroy(() => res.redirect('/login'));
+    if (row.role !== user.role) {
+      user.role = row.role;
+      flash(req, 'info', 'Yetkiniz değişti, ana sayfanıza yönlendirildiniz.');
+      return res.redirect(homeFor(user));
     }
     if (user.role !== role) {
       return res.status(403).render('error', { status: 403, title: 'Yetkisiz', message: 'Bu sayfaya erişim yetkiniz yok.' });
@@ -225,8 +247,20 @@ export function requireRole(role) {
 
 | Rol | Ekranlar |
 |---|---|
-| Barınak personeli (`admin_role`) | Panel, hayvan listesi ve ekleme/silme, sağlık kayıtları, başvuru onay/red, aşı takibi, istatistik, barınak raporu |
+| Barınak personeli (`admin_role`) | Panel, hayvan listesi ve ekleme/silme, sağlık kayıtları, başvuru onay/red, aşı takibi, istatistik, barınak raporu, kullanıcılar |
 | Sahiplenme adayı (`candidate_role`) | Dostlar (ana sayfa ve arama), bana önerilenler, başvuru yapma ve geri çekme, başvurularım |
+
+**4. Personel yetkisi verme.** Personel, "Kullanıcılar" ekranında bir adayı admin yapabilir. Bekleyen başvurusu olan aday admin yapılamaz; yoksa kendi başvurusunu onaylayabilirdi. Başvuru ve yetki verme aynı anda yapılırsa iki trigger (madde 12d ve 12e) aynı kullanıcı satırı üzerinden işlemleri sıraya koyar ve ikincisini reddeder. Yetki uygulamadan geri alınmaz, bunu veritabanı sahibi yapar.
+
+```sql
+UPDATE app_user SET role = 'admin'
+WHERE user_id = $1 AND role = 'candidate'
+  AND NOT EXISTS (SELECT 1 FROM application
+                  WHERE user_id = $1 AND status = 'pending')
+RETURNING full_name;
+```
+
+![Kullanıcılar](ekran/29-kullanicilar.png)
 
 Aday, personel sayfasını açmaya çalışınca:
 

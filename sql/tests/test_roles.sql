@@ -1,5 +1,5 @@
--- Tests for the candidate's privileges on application and for both roles'
--- privileges on animal_vaccine in sql/06_roles.sql (Req 13).
+-- Tests for sign-up as pawmatch_app, the candidate's privileges on application
+-- and both roles' privileges on app_user and animal_vaccine in sql/06_roles.sql (Req 13).
 -- Run as a superuser after all sql/0*.sql files:
 --   psql -v ON_ERROR_STOP=1 -d pawmatch -f sql/tests/test_roles.sql
 -- The script adds its own rows and rolls everything back at the end
@@ -28,6 +28,30 @@ BEGIN
   INSERT INTO animal (name, species_id, shelter_id, age, gender, intake_date)
     VALUES ('Pamuk', v_species, v_shelter, 1, 'female', CURRENT_DATE) RETURNING animal_id INTO v_animal;
   INSERT INTO vaccine (name) VALUES ('Test Aşısı') RETURNING vaccine_id INTO v_vaccine;
+
+  -- Sign-up, as the login user before SET ROLE: the new account is a candidate
+  SET LOCAL ROLE pawmatch_app;
+  INSERT INTO app_user (full_name, email, password_hash)
+    VALUES ('Yeni Aday', 'yeni.aday@example.com', 'x') RETURNING * INTO rec;
+  ASSERT rec.role = 'candidate', 'sign-up: a new account must be a candidate';
+
+  -- Negative: nobody can choose a role while signing up, or change it later
+  v_denied := FALSE;
+  BEGIN
+    INSERT INTO app_user (full_name, email, password_hash, role)
+      VALUES ('Sahte Admin', 'sahte.admin@example.com', 'x', 'admin');
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_denied := TRUE;
+  END;
+  ASSERT v_denied, 'sign-up: choosing the admin role must be denied';
+  v_denied := FALSE;
+  BEGIN
+    UPDATE app_user SET role = 'admin' WHERE user_id = rec.user_id;
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_denied := TRUE;
+  END;
+  ASSERT v_denied, 'sign-up: changing the role must be denied';
+  RESET ROLE;
 
   SET LOCAL ROLE candidate_role;
 
@@ -63,6 +87,17 @@ BEGIN
   END;
   ASSERT v_denied, 'candidate: updating an application must be denied';
 
+  RESET ROLE;
+  SET LOCAL ROLE admin_role;
+  BEGIN
+    UPDATE app_user SET role = 'admin' WHERE user_id = v_user;
+    ASSERT FALSE, 'pending application must prevent promotion';
+  EXCEPTION WHEN raise_exception THEN
+    ASSERT SQLERRM = 'Bekleyen başvurusu olan aday admin yapılamaz.';
+  END;
+  RESET ROLE;
+  SET LOCAL ROLE candidate_role;
+
   -- Withdrawing still works
   DELETE FROM application WHERE application_id = v_app AND user_id = v_user AND status = 'pending';
   GET DIAGNOSTICS v_count = ROW_COUNT;
@@ -77,9 +112,49 @@ BEGIN
   END;
   ASSERT v_denied, 'candidate: recording a vaccine must be denied';
 
-  -- Staff can record a vaccine once per animal
+  -- Negative: a candidate cannot make anyone an admin
+  v_denied := FALSE;
+  BEGIN
+    UPDATE app_user SET role = 'admin' WHERE user_id = v_user;
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_denied := TRUE;
+  END;
+  ASSERT v_denied, 'candidate: changing a role must be denied';
+
+  -- Staff can make a candidate an admin, but cannot read or change passwords
   RESET ROLE;
   SET LOCAL ROLE admin_role;
+  UPDATE app_user SET role = 'admin' WHERE user_id = v_user AND role = 'candidate';
+  GET DIAGNOSTICS v_count = ROW_COUNT;
+  ASSERT v_count = 1, 'admin: promoting a candidate must work';
+  v_denied := FALSE;
+  BEGIN
+    UPDATE app_user SET password_hash = 'x' WHERE user_id = v_user;
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_denied := TRUE;
+  END;
+  ASSERT v_denied, 'admin: changing a password must be denied';
+  v_denied := FALSE;
+  BEGIN
+    PERFORM password_hash FROM app_user WHERE user_id = v_user;
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_denied := TRUE;
+  END;
+  ASSERT v_denied, 'admin: reading a password hash must be denied';
+
+  -- A candidate request started before the promotion may arrive late.
+  RESET ROLE;
+  SET LOCAL ROLE candidate_role;
+  BEGIN
+    INSERT INTO application (user_id, animal_id) VALUES (v_user, v_animal);
+    ASSERT FALSE, 'a promoted account must not apply';
+  EXCEPTION WHEN raise_exception THEN
+    ASSERT SQLERRM = 'Yalnızca adaylar başvuru yapabilir.';
+  END;
+  RESET ROLE;
+  SET LOCAL ROLE admin_role;
+
+  -- Staff can record a vaccine once per animal
   INSERT INTO animal_vaccine (animal_id, vaccine_id, applied_date) VALUES (v_animal, v_vaccine, CURRENT_DATE);
   v_denied := FALSE;
   BEGIN

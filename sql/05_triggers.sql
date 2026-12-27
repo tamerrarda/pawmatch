@@ -153,3 +153,59 @@ CREATE TRIGGER trg_application_animal_available
 BEFORE INSERT ON application
 FOR EACH ROW
 EXECUTE FUNCTION trgf_application_animal_available();
+
+
+-- Req 12, 13, T4: only candidates can apply. Together with T5 it makes sure that
+-- no admin has a pending application, which they could approve themselves.
+-- FOR SHARE makes an application and a promotion of the same user wait for each
+-- other, so the rule also holds when both arrive at the same moment.
+-- SECURITY DEFINER: runs with the owner's privileges, because candidate_role can
+-- neither read nor lock app_user. The fixed search_path keeps that safe.
+CREATE OR REPLACE FUNCTION trgf_check_applicant()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, pg_temp
+AS $$
+DECLARE
+  v_role TEXT;
+BEGIN
+  SELECT role INTO v_role FROM public.app_user
+  WHERE user_id = NEW.user_id FOR SHARE;
+  IF v_role <> 'candidate' THEN
+    RAISE EXCEPTION 'Yalnızca adaylar başvuru yapabilir.';
+  END IF;
+  RETURN NEW;   -- unknown user: the foreign key reports it
+END;
+$$;
+REVOKE ALL ON FUNCTION trgf_check_applicant() FROM PUBLIC;
+
+DROP TRIGGER IF EXISTS trg_check_applicant ON application;
+CREATE TRIGGER trg_check_applicant
+BEFORE INSERT OR UPDATE OF user_id ON application
+FOR EACH ROW
+EXECUTE FUNCTION trgf_check_applicant();
+
+
+-- Req 12, 13, T5: a candidate with a pending application cannot become an admin.
+-- The UPDATE has locked the user row by now, so this query also sees an
+-- application that was committed while the UPDATE was waiting for T4's lock.
+CREATE OR REPLACE FUNCTION trgf_check_promotion()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM application
+             WHERE user_id = NEW.user_id AND status = 'pending') THEN
+    RAISE EXCEPTION 'Bekleyen başvurusu olan aday admin yapılamaz.';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_check_promotion ON app_user;
+CREATE TRIGGER trg_check_promotion
+BEFORE UPDATE OF role ON app_user
+FOR EACH ROW
+WHEN (OLD.role = 'candidate' AND NEW.role = 'admin')
+EXECUTE FUNCTION trgf_check_promotion();

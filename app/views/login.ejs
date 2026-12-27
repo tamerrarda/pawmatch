@@ -1,49 +1,34 @@
 <%- include('partials/header', { showPuppy: true, loginGreeting: true }) %>
 <div class="login">
-  <section class="login-hero">
-    <div class="puppy-scene">
-      <a class="brand" href="/login"><%- include('partials/brand') %></a>
-      <%- include('partials/mascot', { loginGreeting: true }) %>
-    </div>
-    <p class="mascot-hint">Pati için dokun · Çevirmek için sürükle</p>
-    <div class="login-copy">
-      <h1>Her pati bir <em>yuva</em> bekliyor.</h1>
-      <p>Barınaktaki dostlarımızı tanıyın, sahiplenme başvurunuzu yapın ve sürecin her adımını buradan takip edin.</p>
-    </div>
-  </section>
+  <%- include('partials/login-hero') %>
   <section class="login-form">
-    <form method="post" action="/login" class="stack" novalidate>
+    <form method="post" action="/login" class="stack" data-validate="login" novalidate>
       <div class="form-head">
         <h2>Tekrar hoş geldiniz</h2>
-        <p class="muted">Barınak personeli ve sahiplenme adayları aynı ekrandan giriş yapar.</p>
+        <p class="muted">Kaldığınız yerden devam etmek için giriş yapın.</p>
       </div>
       <%- include('partials/flash') %>
-      <label>E-posta
-        <input type="email" name="email" value="<%= email %>" required autofocus autocomplete="username" placeholder="ornek@eposta.com">
-      </label>
-      <label>Şifre
-        <span class="password">
-          <input type="password" name="password" required autocomplete="current-password" placeholder="••••••••" id="password">
-          <button type="button" class="reveal" aria-label="Şifreyi göster" aria-pressed="false" data-reveal="password">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-          </button>
-        </span>
-      </label>
-      <button class="btn btn-primary btn-lg">Giriş yap</button>
-      <div class="roles">
-        <div class="role"><b>Sahiplenme adayı</b>Dostlara göz atar, başvurur</div>
-        <div class="role"><b>Barınak personeli</b>Hayvanları ve başvuruları yönetir</div>
+      <div class="field">
+        <label>E-posta
+          <input name="email" type="email" value="<%= email %>" autofocus autocomplete="username" placeholder="ornek@eposta.com" required aria-describedby="email-error">
+        </label>
+        <p class="field-error" id="email-error" aria-live="polite" hidden></p>
       </div>
+      <div class="field">
+        <label>Şifre
+          <span class="password">
+            <input type="password" name="password" id="password" autocomplete="current-password" placeholder="••••••••" required aria-describedby="password-error">
+            <button type="button" class="reveal" aria-label="Şifreyi göster" aria-pressed="false" data-reveal="password">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </span>
+        </label>
+        <p class="field-error" id="password-error" aria-live="polite" hidden></p>
+      </div>
+      <button class="btn btn-primary btn-lg">Giriş yap</button>
+      <p class="form-switch">Hesabınız yok mu? <a href="/register">Kayıt ol</a></p>
     </form>
   </section>
 </div>
-<script>
-  document.querySelectorAll('[data-reveal]').forEach((b) => b.addEventListener('click', () => {
-    const input = document.getElementById(b.dataset.reveal);
-    const show = input.type === 'password';
-    input.type = show ? 'text' : 'password';
-    b.setAttribute('aria-pressed', String(show));
-    b.setAttribute('aria-label', show ? 'Şifreyi gizle' : 'Şifreyi göster');
-  }));
-</script>
+<script type="module" src="/js/auth-form.js?v=1"></script>
 <%- include('partials/footer') %>

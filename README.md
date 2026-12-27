@@ -7,7 +7,7 @@ A PostgreSQL-backed application with a user interface for managing shelter anima
 - **Animal records**: animals are registered with species, age, vaccination status and health records.
 - **Adoption applications**: candidates apply to adopt an animal; shelter staff approve or reject applications.
 - **Shelter statistics**: after every adoption, the shelter's occupancy rate and adoption statistics are updated automatically.
-- **Two roles**: `admin` (shelter staff) and `candidate` (adoption candidate), each with its own screens and database privileges.
+- **Two roles**: `admin` (shelter staff) and `candidate` (adoption candidate), each with its own screens and database privileges. Candidates sign up in the interface; the first staff accounts are added in the database, and staff can then make a candidate an admin.
 
 ## Tech stack
 - **Database:** PostgreSQL 16+ (tables, constraints, sequence, index, views, PL/pgSQL functions and triggers, roles)
@@ -40,10 +40,12 @@ app/                    user interface
 4. Start the interface by following the instructions in `app/`.
 
 ### Updating an existing database
-To pick up new functions and privileges without reloading the sample data, run only these files again:
+To pick up new functions, triggers and privileges without reloading the sample data, run only these files again:
 ```sh
-for f in sql/04_functions.sql sql/06_roles.sql; do psql -v ON_ERROR_STOP=1 -d pawmatch -f "$f"; done
+psql -v ON_ERROR_STOP=1 -d pawmatch -c "ALTER TABLE app_user ALTER COLUMN role SET DEFAULT 'candidate'"
+for f in sql/04_functions.sql sql/05_triggers.sql sql/06_roles.sql; do psql -v ON_ERROR_STOP=1 -d pawmatch -f "$f"; done
 ```
+The first command is needed for candidate sign-up if the database was created before it was added to `01_schema.sql`.
 
 ## Team
 - Tamer

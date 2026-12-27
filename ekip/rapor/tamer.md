@@ -197,7 +197,7 @@ Uygulama tarafı (giriş, `SET ROLE`, ekran koruması) Yunus'un bölümündedir.
 |---|---|
 | `admin_role` | Barınak personeli |
 | `candidate_role` | Sahiplenme adayı |
-| `pawmatch_app` | Uygulamanın bağlandığı kullanıcı. Girişten önce yalnızca `app_user` tablosunu okur. |
+| `pawmatch_app` | Uygulamanın bağlandığı kullanıcı. Girişten önce yalnızca `app_user` tablosunu okur ve yeni aday hesabı ekler. |
 
 | Nesne | `admin_role` | `candidate_role` |
 |---|---|---|
@@ -208,21 +208,23 @@ Uygulama tarafı (giriş, `SET ROLE`, ekran koruması) Yunus'un bölümündedir.
 | `adoption` | SELECT, INSERT | yok |
 | `health_record` | SELECT, INSERT, UPDATE | yok |
 | `animal_vaccine` | SELECT, INSERT | SELECT |
-| `app_user` | SELECT yalnızca `user_id`, `full_name` | yok |
+| `app_user` | SELECT yalnızca `user_id`, `full_name`, `email`, `role`; UPDATE yalnızca `role` | yok |
 | `v_adoptable_animals` | yok | SELECT |
 
 ```sql
 GRANT admin_role, candidate_role TO pawmatch_app WITH INHERIT FALSE;
 GRANT SELECT ON app_user TO pawmatch_app;
+GRANT INSERT (full_name, email, password_hash) ON app_user TO pawmatch_app;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON animal TO admin_role;
-GRANT SELECT (user_id, full_name) ON app_user TO admin_role;  -- not password_hash
+GRANT SELECT (user_id, full_name, email, role), UPDATE (role) ON app_user TO admin_role;  -- not password_hash
 
 GRANT SELECT, DELETE ON application TO candidate_role;
 GRANT INSERT (user_id, animal_id, note) ON application TO candidate_role;
 ```
 
 - `INHERIT FALSE` sayesinde `pawmatch_app`, `SET ROLE` çalıştırmadan iki rolün yetkilerini kullanamaz.
+- Kayıt ekranından yalnızca aday hesabı açılır. `pawmatch_app` `role` sütununa yazamaz, sütun varsayılan `'candidate'` değerini alır; bu yüzden kimse kendini admin yapamaz. İlk personel hesaplarını veritabanı sahibi ekler; personel daha sonra bir adaya admin yetkisi verebilir.
 - Aday `status` sütununa değer yazamaz, bu yüzden kendi başvurusunu onaylanmış olarak ekleyemez.
 - İki rol de şifre özetini okuyamaz.
 
@@ -235,4 +237,5 @@ Roller veritabanında denendi:
 | `candidate_role` | `password_hash` okuma | `permission denied for table app_user` |
 | `admin_role` | `password_hash` okuma | `permission denied for table app_user` |
 | `admin_role` | `animal_vaccine` kaydı silme | `permission denied for table animal_vaccine` |
+| `pawmatch_app` | `role = 'admin'` ile hesap ekleme | `permission denied for table app_user` |
 | `pawmatch_app` | `SET ROLE` olmadan `animal` okuma | `permission denied for table animal` |

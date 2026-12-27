@@ -5,6 +5,8 @@ Arayüz (Yunus) yalnızca burada listelenen nesneleri ve sorguları çağırır.
 ## Bağlantı ve roller (Req 13)
 - Uygulama `pawmatch_app` kullanıcısıyla bağlanır (`.env`).
 - Giriş: `SELECT user_id, role, password_hash FROM app_user WHERE email = $1;` ve ardından şifre kontrolü uygulamada yapılır.
+- Kayıt (Req 4, 13), `SET ROLE`'den önce: `INSERT INTO app_user (full_name, email, password_hash) VALUES ($1, $2, $3) RETURNING user_id, full_name, role;`. Yalnızca adaylar kayıt olur: `role` varsayılan `'candidate'` değerini alır, `pawmatch_app` bu sütuna yazamaz. İlk personel hesaplarını veritabanı sahibi ekler.
+- Her istekte rol yeniden okunur: `SELECT role FROM app_user WHERE user_id = $1;`
 - Girişten sonra oturum rolüne geçilir: `SET ROLE admin_role;` ya da `SET ROLE candidate_role;`. Çıkışta `RESET ROLE;`.
 - Bağlantı havuzu kullanılıyorsa `SET ROLE` her istekte, o isteğin bağlantısında yapılır.
 
@@ -16,6 +18,7 @@ Arayüz (Yunus) yalnızca burada listelenen nesneleri ve sorguları çağırır.
 ## Admin (barınak personeli)
 - Hayvan ekle (Req 4, 8, 12-T2): `INSERT INTO animal (name, species_id, shelter_id, age, gender, intake_date) VALUES ($1, $2, $3, $4, $5, $6) RETURNING animal_id;`. `animal_id` sequence'ten gelir; barınak doluysa T2 hata verir.
 - Hayvan sil (Req 4, 3, 12-T2): `DELETE FROM animal WHERE animal_id = $1;`. Başvurusu varsa RESTRICT hatası verir; silinirse T2 sayacı düşürür.
+- Adayı admin yap (Req 4, 13): `UPDATE app_user SET role = 'admin' WHERE user_id = $1 AND role = 'candidate' AND NOT EXISTS (SELECT 1 FROM application WHERE user_id = $1 AND status = 'pending') RETURNING full_name;`. Bekleyen başvurusu olan aday için satır dönmez. Yetki uygulamadan geri alınmaz.
 - Başvuru onayla/reddet (Req 4, 12-T1): `UPDATE application SET status = $2, decided_at = now() WHERE application_id = $1;`
 - Sağlık kaydı ekle/düzenle (Req 4): `INSERT INTO health_record (animal_id, record_no, record_date, description, vet_name) VALUES ($1, (SELECT COALESCE(MAX(record_no), 0) + 1 FROM health_record WHERE animal_id = $1), $2, $3, $4);` / `UPDATE health_record SET description = $3 WHERE animal_id = $1 AND record_no = $2;`
 - Aşı kaydet (Req 4): `INSERT INTO animal_vaccine (animal_id, vaccine_id, applied_date) VALUES ($1, $2, $3);`. Sağlık ekranından çağrılır, tarih gelecekte olamaz. Her aşı hayvan başına bir kez kaydedilir; ikincisi `23505` hatası verir (`animal_vaccine_pkey`).
@@ -34,6 +37,7 @@ Arayüz (Yunus) yalnızca burada listelenen nesneleri ve sorguları çağırır.
 ## Arayüzün yardımcı sorguları
 Kaynak: `app/src/queries.js` B bölümü. Sorumlu: Yunus. Ekranlardaki seçim kutularını, listeleri ve sayaçları doldurur; duyuru maddesi karşılamaz.
 - Giriş sorgusu üst çubuktaki ad için `full_name` sütununu da okur: `SELECT user_id, full_name, role, password_hash FROM app_user WHERE email = $1;`
+- Kullanıcı listesi (kullanıcılar ekranı, ad veya e-posta araması): `LIST_USERS`, `app/src/queries.js` içinde.
 - Tür listesi (formlar): `SELECT species_id, name FROM species ORDER BY name;`
 - Barınak listesi (panel, hayvan ekle, barınak raporu): `SELECT shelter_id, name, city, capacity, current_count, ROUND(100.0 * current_count / capacity, 1) AS occupancy_pct FROM shelter ORDER BY name;`
 - Aşı listesi (aşı takip): `SELECT vaccine_id, name, is_mandatory FROM vaccine ORDER BY name;`
@@ -88,11 +92,14 @@ Kaynak: `sql/05_triggers.sql`. Sorumlu: Baran Aktan. `<...>` yerine gerçek değ
   - `<hayvan> kaydı silindi. <barınak> doluluğu: <mevcut>/<kapasite> (%<oran>).`
 - T2, hata: `<barınak> dolu (<mevcut>/<kapasite>), yeni hayvan eklenemez.`
 - T3 `trg_application_animal_available` (ek kontrol), hata: `Bu hayvan sahiplendirilmiş, yeni başvuru yapılamaz.` Bilgi mesajı vermez.
+- T4 `trg_check_applicant` (ek kontrol), hata: `Yalnızca adaylar başvuru yapabilir.`
+- T5 `trg_check_promotion` (ek kontrol), hata: `Bekleyen başvurusu olan aday admin yapılamaz.`
+- T4 ve T5 birlikte bir adminin bekleyen başvurusu olmamasını sağlar. T4 kullanıcı satırını `FOR SHARE` ile kilitler; başvuru ve yetki verme aynı anda gelirse biri diğerini bekler ve ikincisi reddedilir.
 - `adoption.occupancy_rate_after` yüzde olarak saklanır (ör. `64.7`), 0-1 arası oran olarak değil.
 
 ## Veritabanı yetkileri (Req 13)
-`sql/06_roles.sql` için. Fonksiyonlar ve trigger'lar çağıranın yetkisiyle çalışır, bu yüzden okudukları ve yazdıkları tablolar da listede. Arayüzün bütün ekranları bu yetkilerle denendi.
-- `pawmatch_app`: iki role de üye; giriş sorgusu için `app_user` üzerinde SELECT.
+`sql/06_roles.sql` için. Yalnızca `trgf_check_applicant` kullanıcı satırını kilitlemek için fonksiyon sahibinin yetkisiyle çalışır. Diğer fonksiyonlar ve trigger'lar çağıranın yetkisiyle çalışır, bu yüzden okudukları ve yazdıkları tablolar da listede. Arayüzün bütün ekranları bu yetkilerle denendi.
+- `pawmatch_app`: iki role de üye; giriş sorgusu için `app_user` üzerinde SELECT, aday kaydı için yalnızca `INSERT (full_name, email, password_hash)`.
 - `admin_role`:
   - `animal`: SELECT, INSERT, UPDATE, DELETE; `animal_id_seq`: USAGE
   - `shelter`, `application`: SELECT, UPDATE
@@ -100,14 +107,14 @@ Kaynak: `sql/05_triggers.sql`. Sorumlu: Baran Aktan. `<...>` yerine gerçek değ
   - `health_record`: SELECT, INSERT, UPDATE
   - `species`, `vaccine`: SELECT
   - `animal_vaccine`: SELECT, INSERT (kayıt değiştirilemez ve silinemez)
-  - `app_user`: yalnızca `SELECT (user_id, full_name)`; şifre sütununu görmesi gerekmez.
+  - `app_user`: yalnızca `SELECT (user_id, full_name, email, role)` ve `UPDATE (role)`; şifre sütununu görmesi gerekmez.
 - `candidate_role`:
   - `v_adoptable_animals`, `animal`, `species`, `shelter`, `vaccine`, `animal_vaccine`: SELECT
   - `application`: SELECT, DELETE ve yalnızca `INSERT (user_id, animal_id, note)`; `status` ve `decided_at` varsayılan değerini alır, aday onaylı başvuru ekleyemez.
 
 ## Şemadan beklenenler
 `sql/01_schema.sql` için. Arayüzün formları, fonksiyonlar, trigger'lar ve testler bunlara dayanıyor.
-- Varsayılan değerler: `animal.status` = `'in_shelter'`, `application.status` = `'pending'`, `application.applied_at` = `now()`, `shelter.current_count` = `0`.
+- Varsayılan değerler: `animal.status` = `'in_shelter'`, `application.status` = `'pending'`, `application.applied_at` = `now()`, `shelter.current_count` = `0`, `app_user.role` = `'candidate'`.
 - `animal.gender` değerleri: `'male'`, `'female'`.
 - Formların izin verdiği en uzun metinler: `animal.name` 60, `application.note` 500, `health_record.description` 500, `health_record.vet_name` 80. Sütunlar daha kısa olmamalı.
 - `application.note` ve `application.decided_at` boş olabilmeli.
@@ -132,7 +139,7 @@ Kaynak: `sql/03_views_queries.sql`; aynı sorgular `app/src/queries.js` içinde.
 `sql/02_seed.sql` için. Seed yüklenirken trigger'lar henüz yoktur, bu değerleri seed'in kendisi doğru yazmalı.
 - `animal`: en az 500 kayıt; dosyanın sonunda `ANALYZE;` olsun. Daha az kayıtta PostgreSQL aramada `idx_animal_species_age` yerine tabloyu baştan sona okuyabilir (200 kayıtla öyle oldu), madde 7'nin kanıtı çıkmaz.
 - `app_user.password_hash`: bcrypt özeti olmalı, düz metin şifreyle giriş yapılamaz. Üretmek için `app/` içinde `npm install` sonrası: `node -e "import('bcryptjs').then(b => console.log(b.default.hashSync('SIFRE', 10)))"`
-- `app_user.email`: küçük harf; giriş ekranı yazılanı küçük harfe çevirir.
+- `app_user.email`: küçük harf; giriş ve kayıt ekranları yazılanı küçük harfe çevirir.
 - `shelter.current_count`: o barınaktaki `status = 'in_shelter'` hayvan sayısı.
 - Her `approved` başvuru için: hayvan `'adopted'`, bir `adoption` satırı var, aynı hayvanın başka `pending` veya `approved` başvurusu yok, `decided_at` dolu.
 - `adoption.occupancy_rate_after`: yüzde (ör. `64.7`), `0.647` değil.

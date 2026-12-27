@@ -11,6 +11,15 @@ export const LOGIN = `
   SELECT user_id, full_name, role, password_hash
   FROM app_user WHERE email = $1`;
 
+// Req 4, 13: candidate sign-up, also run as pawmatch_app. role is left out on
+// purpose: the column default makes every new account a candidate.
+export const REGISTER = `
+  INSERT INTO app_user (full_name, email, password_hash)
+  VALUES ($1, $2, $3) RETURNING user_id, full_name, role`;
+
+// Req 13: the role is read again on every request, also as pawmatch_app.
+export const CURRENT_ROLE = `SELECT role FROM app_user WHERE user_id = $1`;
+
 // Admin
 // Req 4, 8, 12-T2: animal_id comes from animal_id_seq.
 export const ADD_ANIMAL = `
@@ -29,6 +38,15 @@ export const DECIDE_APPLICATION = `
 export const ADD_HEALTH_RECORD = `
   INSERT INTO health_record (animal_id, record_no, record_date, description, vet_name)
   VALUES ($1, (SELECT COALESCE(MAX(record_no), 0) + 1 FROM health_record WHERE animal_id = $1), $2, $3, $4)`;
+
+// Req 4, 13: makes a candidate an admin. Someone with a pending application is
+// refused, otherwise they could approve their own application (12-T5 also checks it).
+export const PROMOTE_USER = `
+  UPDATE app_user SET role = 'admin'
+  WHERE user_id = $1 AND role = 'candidate'
+    AND NOT EXISTS (SELECT 1 FROM application
+                    WHERE user_id = $1 AND status = 'pending')
+  RETURNING full_name`;
 
 // Vaccination status: one row per animal and vaccine; a repeat breaks the primary key.
 export const ADD_ANIMAL_VACCINE = `
@@ -150,3 +168,13 @@ export const LIST_APPLICATIONS = `
   ORDER BY (ap.status = 'pending') DESC, ap.applied_at DESC`;
 
 export const COUNT_PENDING = `SELECT COUNT(*)::int AS total FROM application WHERE status = 'pending'`;
+
+// Staff first, then the newest accounts. $1 = part of the name or e-mail, '' for everyone.
+export const LIST_USERS = `
+  SELECT u.user_id, u.full_name, u.email, u.role,
+         COUNT(ap.application_id)::int AS pending_count
+  FROM app_user u
+  LEFT JOIN application ap ON ap.user_id = u.user_id AND ap.status = 'pending'
+  WHERE u.full_name ILIKE '%' || $1 || '%' OR u.email ILIKE '%' || $1 || '%'
+  GROUP BY u.user_id, u.full_name, u.email, u.role
+  ORDER BY (u.role = 'admin') DESC, u.user_id DESC`;
