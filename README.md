@@ -39,6 +39,12 @@ app/                    user interface
 3. Copy `.env.example` to `.env` and fill in your database connection details, with the password from step 2 as `PGPASSWORD`.
 4. Start the interface by following the instructions in `app/`.
 
+### Updating an existing database
+To pick up new functions and privileges without reloading the sample data, run only these files again:
+```sh
+for f in sql/04_functions.sql sql/06_roles.sql; do psql -v ON_ERROR_STOP=1 -d pawmatch -f "$f"; done
+```
+
 ## Team
 - Tamer
 - Baran Aktan

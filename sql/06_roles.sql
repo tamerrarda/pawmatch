@@ -44,7 +44,8 @@ GRANT USAGE ON SEQUENCE animal_id_seq TO admin_role;          -- nextval on inse
 GRANT SELECT, UPDATE ON shelter, application TO admin_role;
 GRANT SELECT, INSERT ON adoption TO admin_role;
 GRANT SELECT, INSERT, UPDATE ON health_record TO admin_role;
-GRANT SELECT ON species, vaccine, animal_vaccine TO admin_role;
+GRANT SELECT ON species, vaccine TO admin_role;
+GRANT SELECT, INSERT ON animal_vaccine TO admin_role;         -- record a vaccine; no UPDATE or DELETE
 GRANT SELECT (user_id, full_name) ON app_user TO admin_role;  -- not password_hash
 
 

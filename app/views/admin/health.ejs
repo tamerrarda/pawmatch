@@ -2,7 +2,7 @@
 <section class="banner">
   <div><span class="pill">#<%= animal.animal_id %> · <%= animal.species %> · <%= animal.age %> yaş</span>
   <h1><em><%= animal.name %></em></h1>
-  <p>Sağlık kayıtlarını güncelle ya da yeni kayıt ekle.</p></div>
+  <p>Sağlık kayıtlarını ve aşıları gör, yenilerini ekle.</p></div>
   <div class="hero-actions"><a class="btn btn-outline-light" href="/admin/animals">← Hayvanlar</a></div>
 </section>
 <div class="grid two">
@@ -20,11 +20,43 @@
   <section>
     <h2>Yeni kayıt</h2>
     <form method="post" action="/admin/animals/<%= animal.animal_id %>/health" class="card stack">
-      <label>Tarih <input type="date" name="record_date" required max="<%= new Date().toISOString().slice(0, 10) %>"></label>
+      <label>Tarih <input type="date" name="record_date" required max="<%= today() %>"></label>
       <label>Veteriner <input name="vet_name" required maxlength="80"></label>
       <label>Açıklama <textarea name="description" rows="3" required maxlength="500"></textarea></label>
       <button class="btn btn-primary">Ekle</button>
     </form>
+  </section>
+</div>
+<div class="grid two section" id="asilar">
+  <section>
+    <h2>Yapılan aşılar</h2>
+    <% if (!done.length) { %><p class="empty">Henüz aşı kaydı yok.</p><% } else { %>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Aşı</th><th>Tarih</th></tr></thead>
+      <tbody>
+      <% for (const v of done) { %>
+        <tr><td><%= v.name %><% if (v.is_mandatory) { %> <small class="muted">(zorunlu)</small><% } %></td><td><%= labels.format(v.applied_date) %></td></tr>
+      <% } %>
+      </tbody>
+    </table>
+    </div>
+    <% } %>
+  </section>
+  <section>
+    <h2>Aşı kaydet</h2>
+    <% if (!missing.length) { %><p class="empty">Eksik aşı yok.</p><% } else { %>
+    <form method="post" action="/admin/animals/<%= animal.animal_id %>/vaccines" class="card stack">
+      <label>Eksik aşı
+        <select name="vaccine_id" required>
+          <option value="">Seçin</option>
+          <% for (const v of missing) { %><option value="<%= v.vaccine_id %>"><%= v.name %><%= v.is_mandatory ? ' (zorunlu)' : '' %></option><% } %>
+        </select>
+      </label>
+      <label>Uygulama tarihi <input type="date" name="applied_date" required max="<%= today() %>"></label>
+      <button class="btn btn-primary">Kaydet</button>
+    </form>
+    <% } %>
   </section>
 </div>
 <%- include('../partials/footer') %>

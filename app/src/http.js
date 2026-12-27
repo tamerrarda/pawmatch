@@ -66,6 +66,14 @@ export function intField(value, label, { min, max, optional = false } = {}) {
   return n;
 }
 
+// Strict id for GET pages: the whole value must be a positive PostgreSQL integer.
+// Returns null otherwise, so the page can answer 404 without running a query.
+export function parseId(value) {
+  if (!/^[1-9]\d{0,9}$/.test(value)) return null;
+  const n = Number(value);
+  return n <= 2147483647 ? n : null;
+}
+
 export function textField(value, label, { maxLength = 200, optional = false } = {}) {
   const s = (value ?? '').trim();
   if (!s) {
@@ -76,15 +84,24 @@ export function textField(value, label, { maxLength = 200, optional = false } = 
   return s;
 }
 
+// Today as YYYY-MM-DD in the server's time zone (toISOString would give the UTC day).
+export function today() {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 export function dateField(value, label, { optional = false } = {}) {
   if (!value) {
     if (optional) return null;
     throw new ValidationError(`${label} alanı zorunludur.`);
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value))) {
+  // Date.parse turns 2026-02-31 into 3 March, so the date must also survive a round trip.
+  const time = /^\d{4}-\d{2}-\d{2}$/.test(value) ? Date.parse(value) : NaN;
+  if (Number.isNaN(time) || new Date(time).toISOString().slice(0, 10) !== value) {
     throw new ValidationError(`${label} geçerli bir tarih olmalıdır.`);
   }
-  if (new Date(value) > new Date()) throw new ValidationError(`${label} gelecekte olamaz.`);
+  if (value > today()) throw new ValidationError(`${label} gelecekte olamaz.`);
   return value;
 }
 

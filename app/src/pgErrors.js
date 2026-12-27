@@ -1,9 +1,11 @@
 // Turns PostgreSQL errors into Turkish messages for the UI.
 
 // Messages for specific constraints, keyed by constraint name.
-// TODO: fill in once sql/01_schema.sql fixes the constraint names.
 const CONSTRAINT_MESSAGES = {
-  // application_animal_id_fkey: 'Bu hayvana yapılmış başvurular olduğu için silinemez.',
+  animal_vaccine_pkey: 'Bu aşı bu hayvan için zaten kaydedilmiş.',
+  // The interface only inserts into animal_vaccine, so these mean an unknown id.
+  animal_vaccine_vaccine_id_fkey: 'Seçilen aşı bulunamadı.',
+  animal_vaccine_animal_id_fkey: 'Hayvan bulunamadı.',
 };
 
 const FK_MESSAGE = 'Bu kayıt başka kayıtlarla ilişkili olduğu için işlem yapılamadı. (Örneğin başvurusu olan bir hayvan silinemez.)';
@@ -17,6 +19,7 @@ const CODE_MESSAGES = {
   '23502': 'Zorunlu bir alan boş bırakıldı.',
   '22P02': 'Girilen değerin biçimi geçersiz.',
   '22003': 'Girilen sayı izin verilen aralığın dışında.',
+  '22008': 'Girilen tarih geçersiz.',
   '42501': 'Bu işlem için yetkiniz yok.',
   // Rare: two approvals for the same animal at the same moment. Data stays consistent.
   '40P01': 'İşlem aynı anda yapılan başka bir işlemle çakıştı. Lütfen tekrar deneyin.',

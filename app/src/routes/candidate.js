@@ -11,6 +11,7 @@ export const candidateRouter = Router();
 candidateRouter.use(['/animals', '/recommendations', '/applications'], requireRole('candidate'));
 
 const PAGE_SIZE = 24;
+const STATUS_FILTERS = ['pending', 'approved', 'rejected'];
 
 // Req 6 (view) and Req 5 + 7 (search by species and age range, uses the index).
 candidateRouter.get('/animals', page(async (req, res) => {
@@ -95,8 +96,9 @@ candidateRouter.post('/applications/:id/withdraw', action(async (req, res) => {
   res.redirect('/applications');
 }));
 
-// Req 11c
+// Req 11c: the user id comes from the session, the status filter from the form.
 candidateRouter.get('/applications', page(async (req, res) => {
-  const result = await req.db((c) => c.query(q.APPLICATION_HISTORY, [req.session.user.id]));
-  res.render('candidate/applications', { title: 'Başvurularım', result });
+  const status = STATUS_FILTERS.includes(req.query.status) ? req.query.status : null;
+  const result = await req.db((c) => c.query(q.APPLICATION_HISTORY, [req.session.user.id, status]));
+  res.render('candidate/applications', { title: 'Başvurularım', result, status, statuses: STATUS_FILTERS });
 }));

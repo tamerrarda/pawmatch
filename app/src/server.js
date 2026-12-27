@@ -5,6 +5,7 @@ import express from 'express';
 import session from 'express-session';
 import { flashLocals } from './flash.js';
 import { labels } from './labels.js';
+import { today } from './http.js';
 import { authRouter } from './routes/auth.js';
 import { adminRouter } from './routes/admin.js';
 import { candidateRouter } from './routes/candidate.js';
@@ -15,6 +16,7 @@ const app = express();
 app.set('view engine', 'ejs');
 app.set('views', path.join(here, '../views'));
 app.locals.labels = labels;
+app.locals.today = today;
 
 app.use(express.static(path.join(here, '../public')));
 // three.js build and addons for the 3D login mascot

@@ -26,7 +26,7 @@
       <option value="">Seçin</option><option value="female">Dişi</option><option value="male">Erkek</option>
     </select>
   </label>
-  <label>Kabul tarihi <input type="date" name="intake_date" required max="<%= new Date().toISOString().slice(0, 10) %>" value="<%= new Date().toISOString().slice(0, 10) %>"></label>
+  <label>Kabul tarihi <input type="date" name="intake_date" required max="<%= today() %>" value="<%= today() %>"></label>
   <p class="muted full">Numara otomatik atanır (sequence). Barınak doluysa kayıt reddedilir.</p>
   <div class="full form-actions"><button class="btn btn-primary">Kaydet</button><a class="btn" href="/admin/animals">Vazgeç</a></div>
 </form>

@@ -1,12 +1,23 @@
 <%- include('../partials/header') %>
-<section class="banner">
+<section class="banner has-form">
   <div><span class="pill"><%= result.rows.length %> başvuru</span>
   <h1><em>Başvurularım</em></h1>
   <p>Gönderdiğin başvuruların durumunu buradan takip edersin.</p></div>
   <div class="hero-actions"><a class="btn btn-light" href="/animals">Dostlara göz at</a></div>
 </section>
+<form method="get" class="card inline-form banner-form">
+  <label>Durum
+    <select name="status">
+      <option value="">Tümü</option>
+      <% for (const s of statuses) { %>
+        <option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= labels.status[s] %></option>
+      <% } %>
+    </select>
+  </label>
+  <button class="btn btn-primary">Filtrele</button>
+</form>
 <% if (!result.rows.length) { %>
-  <p class="empty">Henüz başvurunuz yok.</p>
+  <p class="empty"><%= status ? 'Bu durumda başvurunuz yok.' : 'Henüz başvurunuz yok.' %></p>
 <% } else { %>
 <div class="table-wrap">
 <table>
