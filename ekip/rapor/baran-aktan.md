@@ -212,7 +212,7 @@ Durum "Bekliyor" seçildiğinde:
 
 ## Madde 12: Trigger'lar ve arayüze dönen mesajlar
 
-Duyuru iki trigger istiyor. Bu şartı 12a ve 12b karşılar; 12c, sahiplendirilmiş hayvana başvuruyu engelleyen ek bir kontroldür.
+Duyuru iki trigger istiyor. Bu şartı 12a ve 12b karşılar; 12c, 12d ve 12e ek kontrollerdir.
 
 Trigger'lar bilgi mesajlarını `RAISE NOTICE`, hataları `RAISE EXCEPTION` ile verir. Arayüz ilkini "Sistem bildirimi", ikincisini "İşlem yapılamadı" kutusunda gösterir. Hata durumunda işlem tamamen geri alınır.
 
@@ -418,6 +418,75 @@ EXECUTE FUNCTION trgf_application_animal_available();
 Aday sayfayı hayvan sahiplendirilmeden önce açmış, başvuruyu sonra göndermiştir:
 
 ![Sahiplendirilmiş hayvana başvuru hatası](ekran/aktan-7-sahiplendirilmis-hayvan.png)
+
+### 12d. `trg_check_applicant`: yalnızca adaylar başvurabilir
+
+**Arayüzde tetikleyen işlem:** Adayın "Başvuruyu gönder" butonuna basması.
+
+**Neden gerekli:** Personel bir adayı admin yapabilir. Bir adminin bekleyen başvurusu olsaydı kendi başvurusunu onaylayabilirdi. 12d ve 12e bunu birlikte engeller.
+
+```sql
+CREATE OR REPLACE FUNCTION trgf_check_applicant()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, pg_temp
+AS $$
+DECLARE
+  v_role TEXT;
+BEGIN
+  SELECT role INTO v_role FROM public.app_user
+  WHERE user_id = NEW.user_id FOR SHARE;
+  IF v_role <> 'candidate' THEN
+    RAISE EXCEPTION 'Yalnızca adaylar başvuru yapabilir.';
+  END IF;
+  RETURN NEW;   -- unknown user: the foreign key reports it
+END;
+$$;
+```
+
+```sql
+CREATE TRIGGER trg_check_applicant
+BEFORE INSERT OR UPDATE OF user_id ON application
+FOR EACH ROW
+EXECUTE FUNCTION trgf_check_applicant();
+```
+
+- `FOR SHARE`, kullanıcı satırını kilitler. Başvuru ile yetki verme aynı anda yapılırsa biri diğerinin bitmesini bekler, ikincisi reddedilir.
+- `SECURITY DEFINER`, fonksiyonu sahibinin yetkisiyle çalıştırır. `candidate_role` `app_user` tablosunu okuyamadığı ve kilitleyemediği için gereklidir. `search_path` sabitlendiği için fonksiyon başka bir şemadaki aynı adlı tabloya yönlendirilemez.
+
+**Mesaj:** `Yalnızca adaylar başvuru yapabilir.`
+
+### 12e. `trg_check_promotion`: bekleyen başvurusu olan aday admin yapılamaz
+
+**Arayüzde tetikleyen işlem:** Personelin "Kullanıcılar" ekranında "Admin yap" butonuna basması.
+
+```sql
+CREATE OR REPLACE FUNCTION trgf_check_promotion()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM application
+             WHERE user_id = NEW.user_id AND status = 'pending') THEN
+    RAISE EXCEPTION 'Bekleyen başvurusu olan aday admin yapılamaz.';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+```
+
+```sql
+CREATE TRIGGER trg_check_promotion
+BEFORE UPDATE OF role ON app_user
+FOR EACH ROW
+WHEN (OLD.role = 'candidate' AND NEW.role = 'admin')
+EXECUTE FUNCTION trgf_check_promotion();
+```
+
+`WHEN` koşulu sayesinde trigger yalnızca bir aday admin yapılırken çalışır.
+
+**Mesaj:** `Bekleyen başvurusu olan aday admin yapılamaz.` Arayüzdeki sorgu bekleyen başvuruyu kendisi de kontrol ettiği için bu mesaj yalnızca başvuru tam o anda geldiyse görünür.
 
 ### `current_count` neden saklanıyor?
 

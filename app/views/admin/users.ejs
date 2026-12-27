@@ -1,0 +1,39 @@
+<%- include('../partials/header') %>
+<section class="banner has-form">
+  <div><span class="pill"><%= users.length %> kullanıcı listeleniyor</span>
+  <h1><em>Kullanıcılar</em></h1>
+  <p>Bekleyen başvurusu olmayan adayları buradan admin yapabilirsin.</p></div>
+</section>
+<form method="get" class="card inline-form banner-form">
+  <label>Ad veya e-posta
+    <input name="search" value="<%= search %>" maxlength="120" placeholder="Örneğin: ayşe">
+  </label>
+  <button class="btn btn-primary">Ara</button>
+  <% if (search) { %><a class="btn" href="/admin/users">Temizle</a><% } %>
+</form>
+<% if (!users.length) { %><p class="empty">Bu aramaya uyan kullanıcı yok.</p><% } else { %>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>No</th><th>Ad soyad</th><th>E-posta</th><th>Rol</th><th>Bekleyen başvuru</th><th></th></tr></thead>
+  <tbody>
+  <% for (const u of users) { %>
+    <tr>
+      <td>#<%= u.user_id %></td><td><%= u.full_name %><% if (u.user_id === user.id) { %> <small class="muted">(siz)</small><% } %></td>
+      <td><%= u.email %></td>
+      <td><span class="badge badge-<%= u.role %>"><%= labels.role[u.role] %></span></td>
+      <td><%= u.role === 'candidate' ? u.pending_count : '–' %></td>
+      <td class="actions">
+        <% if (u.role === 'candidate' && !u.pending_count) { %>
+        <form method="post" action="/admin/users/<%= u.user_id %>/promote" data-name="<%= u.full_name %>"
+              onsubmit="return confirm(this.dataset.name + ' admin yapılsın mı? Bu yetki uygulamadan geri alınamaz.')">
+          <button class="btn btn-sm">Admin yap</button>
+        </form>
+        <% } %>
+      </td>
+    </tr>
+  <% } %>
+  </tbody>
+</table>
+</div>
+<% } %>
+<%- include('../partials/footer') %>

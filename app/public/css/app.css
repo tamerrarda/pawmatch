@@ -43,6 +43,8 @@ h1 small { font-size: .55em; font-weight: 600; letter-spacing: 0; }
 .who-name { display: flex; flex-direction: column; line-height: 1.25; }
 .who-name small { font-size: .78rem; font-weight: 500; color: var(--muted); }
 /* Staff have six links: give them their own row before they crowd the bar. */
+/* Staff have seven links; tighter spacing keeps them on one line. */
+@media (min-width: 1181px) { .topbar-admin .top-nav { gap: 0; } .topbar-admin .top-nav a { padding: .6rem .7rem; font-size: .9rem; } }
 @media (max-width: 1180px) { .topbar-admin .top-nav { order: 3; flex-basis: 100%; } }
 .container { max-width: 1240px; margin: 0 auto; padding: 2rem clamp(1rem, 3vw, 2rem) 4rem; }
 
@@ -153,7 +155,7 @@ td.actions > * { display: inline-flex; gap: .45rem; vertical-align: middle; marg
 .badge-pending { background: var(--warn-soft); color: var(--warn); }
 .badge-approved, .badge-in_shelter { background: var(--teal-soft); color: #155750; }
 .badge-rejected { background: var(--danger-soft); color: var(--danger); }
-.badge-adopted { background: var(--info-soft); color: var(--info); }
+.badge-adopted, .badge-admin { background: var(--info-soft); color: var(--info); }
 
 .alert { display: flex; gap: .75rem; align-items: flex-start; padding: 1rem 1.15rem; border-radius: var(--radius-sm); margin-bottom: 1rem; border: 1px solid; font-size: .95rem; }
 .alert svg { flex: none; margin-top: 2px; }
@@ -329,9 +331,17 @@ td.actions > * { display: inline-flex; gap: .45rem; vertical-align: middle; marg
 .form-head { display: grid; gap: .4rem; margin-bottom: .25rem; }
 .form-head h2 { margin: 0; font-size: 2rem; }
 .form-head p { margin: 0; }
-.roles { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
-.role { border: 1.5px solid var(--line); border-radius: var(--radius-sm); padding: .8rem .95rem; background: #fff; font-size: .85rem; color: var(--muted); }
-.role b { display: block; color: var(--text); font-size: .92rem; }
+.form-switch { margin: 0; text-align: center; color: var(--muted); font-weight: 500; }
+.form-switch a { font-weight: 700; }
+.field { display: grid; gap: .4rem; min-width: 0; }
+.field-error { margin: 0; color: var(--danger); font-size: .85rem; font-weight: 600; }
+.field-error[hidden] { display: none; }
+input[aria-invalid=true] { border-color: var(--danger); }
+input[aria-invalid=true]:focus { outline-color: #f0c6c1; }
+.password-rules { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .2rem .9rem; font-size: .82rem; font-weight: 600; color: var(--muted); }
+.password-rules li::before { content: '○'; display: inline-block; width: 1.15em; }
+.password-rules li.ok { color: var(--teal); }
+.password-rules li.ok::before { content: '✓'; }
 .password { position: relative; display: block; }
 .password input { padding-right: 3.1rem; }
 .reveal { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; background: transparent; color: var(--muted); border-radius: 10px; cursor: pointer; display: grid; place-items: center; }
@@ -404,6 +414,5 @@ td.actions > * { display: inline-flex; gap: .45rem; vertical-align: middle; marg
   th, td { padding: .75rem .8rem; }
   .form-actions .btn { flex: 1; }
   .form-head h2 { font-size: 1.7rem; }
-  .roles { grid-template-columns: 1fr; }
   .login-copy p { font-size: .94rem; }
 }

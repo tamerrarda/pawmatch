@@ -1,0 +1,54 @@
+<%- include('partials/header', { showPuppy: true, loginGreeting: true }) %>
+<div class="login">
+  <%- include('partials/login-hero') %>
+  <section class="login-form">
+    <form method="post" action="/register" class="stack" data-validate="register" novalidate>
+      <div class="form-head">
+        <h2>Aramıza katılın</h2>
+        <p class="muted">Bir dosta yuva olmak için ücretsiz hesap açın.</p>
+      </div>
+      <%- include('partials/flash') %>
+      <div class="field">
+        <label>Ad soyad
+          <input name="full_name" value="<%= fullName %>" maxlength="80" autofocus autocomplete="name" placeholder="Adınız Soyadınız" required aria-describedby="full_name-error">
+        </label>
+        <p class="field-error" id="full_name-error" aria-live="polite" hidden></p>
+      </div>
+      <div class="field">
+        <label>E-posta
+          <input name="email" type="email" value="<%= email %>" maxlength="120" autocomplete="username" placeholder="ornek@eposta.com" required aria-describedby="email-error">
+        </label>
+        <p class="field-error" id="email-error" aria-live="polite" hidden></p>
+      </div>
+      <div class="field">
+        <label>Şifre
+          <span class="password">
+            <input type="password" name="password" id="password" autocomplete="new-password" placeholder="••••••••" required aria-describedby="password-error password-rules">
+            <button type="button" class="reveal" aria-label="Şifreyi göster" aria-pressed="false" data-reveal="password">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </span>
+        </label>
+        <p class="field-error" id="password-error" aria-live="polite" hidden></p>
+        <ul class="password-rules" id="password-rules">
+          <% for (const rule of passwordRules) { %><li data-rule="<%= rule.id %>"><%= rule.text %></li><% } %>
+        </ul>
+      </div>
+      <div class="field">
+        <label>Şifre (tekrar)
+          <span class="password">
+            <input type="password" name="password_repeat" id="password_repeat" autocomplete="new-password" placeholder="••••••••" required aria-describedby="password_repeat-error">
+            <button type="button" class="reveal" aria-label="Şifreyi göster" aria-pressed="false" data-reveal="password_repeat">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </span>
+        </label>
+        <p class="field-error" id="password_repeat-error" aria-live="polite" hidden></p>
+      </div>
+      <button class="btn btn-primary btn-lg">Kayıt ol</button>
+      <p class="form-switch">Zaten hesabınız var mı? <a href="/login">Giriş yap</a></p>
+    </form>
+  </section>
+</div>
+<script type="module" src="/js/auth-form.js?v=1"></script>
+<%- include('partials/footer') %>

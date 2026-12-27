@@ -26,6 +26,7 @@ Node.js + Express + EJS. Veritabanına `pg` (node-postgres) ile parametreli ham 
 ## Ekranlar
 | Rol | Ekran | Adres | Madde |
 |---|---|---|---|
+| Herkes | Giriş; aday kaydı (ilk personel hesapları veritabanından eklenir) | `/login`, `/register` | 4, 13 |
 | Admin | Panel (barınak doluluğu) | `/admin` | – |
 | Admin | Hayvan listesi, ekleme, silme | `/admin/animals`, `/admin/animals/new` | 3, 4, 8, 12 |
 | Admin | Sağlık kaydı ekleme ve güncelleme, aşı kaydetme | `/admin/animals/:id/health` | 4 |
@@ -33,6 +34,7 @@ Node.js + Express + EJS. Veritabanına `pg` (node-postgres) ile parametreli ham 
 | Admin | Aşı takibi (EXCEPT) | `/admin/vaccines` | 9 |
 | Admin | İstatistik (HAVING) | `/admin/stats` | 10 |
 | Admin | Barınak raporu | `/admin/shelter-report` | 11 |
+| Admin | Kullanıcılar, adaya admin yetkisi verme | `/admin/users` | 4, 13 |
 | Aday | Sahiplenilebilir hayvanlar ve arama | `/animals` | 5, 6, 7 |
 | Aday | Öneriler | `/recommendations` | 11 |
 | Aday | Başvuru yapma, geri çekme, duruma göre geçmiş | `/applications` | 4, 11 |

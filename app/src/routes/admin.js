@@ -159,3 +159,18 @@ adminRouter.get('/shelter-report', page(async (req, res) => {
   ]);
   res.render('admin/shelter-report', { title: 'Barınak raporu', shelters, shelterId, result });
 }));
+
+// Req 13: users, and giving a candidate staff privileges.
+adminRouter.get('/users', page(async (req, res) => {
+  const search = String(req.query.search ?? '').trim();
+  const users = await req.db(async (c) => (await c.query(q.LIST_USERS, [search])).rows);
+  res.render('admin/users', { title: 'Kullanıcılar', users, search });
+}));
+
+adminRouter.post('/users/:id/promote', action(async (req, res) => {
+  const id = intField(req.params.id, 'Kullanıcı', { min: 1 });
+  const { rows: [promoted] } = await req.db((c) => c.query(q.PROMOTE_USER, [id]));
+  if (promoted) flash(req, 'success', `${promoted.full_name} artık admin.`);
+  else flash(req, 'error', 'Yalnızca bekleyen başvurusu olmayan adaylar admin yapılabilir.');
+  res.redirect('/admin/users');
+}));
