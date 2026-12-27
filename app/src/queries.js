@@ -30,6 +30,11 @@ export const ADD_HEALTH_RECORD = `
   INSERT INTO health_record (animal_id, record_no, record_date, description, vet_name)
   VALUES ($1, (SELECT COALESCE(MAX(record_no), 0) + 1 FROM health_record WHERE animal_id = $1), $2, $3, $4)`;
 
+// Vaccination status: one row per animal and vaccine; a repeat breaks the primary key.
+export const ADD_ANIMAL_VACCINE = `
+  INSERT INTO animal_vaccine (animal_id, vaccine_id, applied_date)
+  VALUES ($1, $2, $3)`;
+
 export const UPDATE_HEALTH_RECORD = `
   UPDATE health_record SET description = $3
   WHERE animal_id = $1 AND record_no = $2`;
@@ -94,8 +99,8 @@ export const WITHDRAW_APPLICATION = `
   DELETE FROM application
   WHERE application_id = $1 AND user_id = $2 AND status = 'pending'`;
 
-// Req 11c
-export const APPLICATION_HISTORY = `SELECT * FROM fn_user_application_history($1)`;
+// Req 11c: (user_id, status); status NULL returns every application.
+export const APPLICATION_HISTORY = `SELECT * FROM fn_user_application_history($1, $2)`;
 
 // ---------- B. Supporting queries (API_CONTRACT.md: Arayüzün yardımcı sorguları) ----------
 
@@ -127,6 +132,13 @@ export const GET_ANIMAL = `
 export const LIST_HEALTH_RECORDS = `
   SELECT record_no, record_date, description, vet_name
   FROM health_record WHERE animal_id = $1 ORDER BY record_no DESC`;
+
+// Every vaccine with its date for one animal; applied_date is NULL when missing.
+export const LIST_ANIMAL_VACCINES = `
+  SELECT v.vaccine_id, v.name, v.is_mandatory, av.applied_date
+  FROM vaccine v
+  LEFT JOIN animal_vaccine av ON av.vaccine_id = v.vaccine_id AND av.animal_id = $1
+  ORDER BY v.is_mandatory DESC, v.name`;
 
 export const LIST_APPLICATIONS = `
   SELECT ap.application_id, ap.status, ap.applied_at, ap.decided_at, ap.note,

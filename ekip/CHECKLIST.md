@@ -7,6 +7,7 @@ Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satır
 
 **Sıra:** Tamer entegrasyon testini tamamladı, Yunus'un düzeltmeleri bitti. Sırada ekran görüntüleri ve rapor var.
 - **Herkes:** `06_roles.sql` yüklendikten sonra kendi bilgisayarında `pawmatch_app` için parola belirleyip `.env`'e yazmalı (`README.md` → "Getting started").
+- Mevcut veritabanı olanlar: başvuru filtresi ve aşı kaydı için `04_functions.sql` ve `06_roles.sql` yeniden çalıştırılmalı (`README.md` → "Updating an existing database"), sonra uygulama yeniden başlatılmalı.
 - `labels.js` güncellendi: fonksiyon sonuçlarının tablolarında artık Türkçe başlıklar görünüyor, ekran görüntüleri alınabilir.
 - Tam test yapıldı (Tamer, gerçek seed ve view ile, PostgreSQL 16 ve 18): bütün `sql/` dosyaları boş veritabanına yükleniyor, `sql/tests/` geçiyor, arayüz baştan sona çalışıyor. PostgreSQL 18'deki `23001` kodu artık `pgErrors.js`'te `23503` ile aynı mesajı veriyor. Yunus PostgreSQL 17 ile yeniden denedi.
 
@@ -19,7 +20,8 @@ Başka birinin işini bekleyen veya ekipten birine iletilen notlar. Biten satır
 - [ ] `ekip/rapor/baran-arceken.md`: ekran görüntülerini ekle (`ekip/rapor/ekran/` klasöründe hazır).
 
 ### Yunus
-- Açık işi yok. `ekip/rapor/yunus.md` hazır; arayüz ekran görüntüleri `ekip/rapor/ekran/` klasöründe, diğer maddeler için de kullanılabilir (liste `yunus.md`'nin sonunda).
+- [ ] Başvuru filtresi ve aşı kaydı iki ekranı değiştirdi: `ekip/rapor/ekran/` içindeki `05`, `06`, `09` ve `21` numaralı görüntüleri yeniden al.
+- `ekip/rapor/yunus.md` hazır; arayüz ekran görüntüleri `ekip/rapor/ekran/` klasöründe, diğer maddeler için de kullanılabilir (liste `yunus.md`'nin sonunda).
 
 ### Baran Aktan
 - [ ] `ekip/rapor/baran-aktan.md`: ekran görüntülerini ekle (`ekip/rapor/ekran/` klasöründe hazır).

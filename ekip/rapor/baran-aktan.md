@@ -167,12 +167,14 @@ $$;
 
 ### 11c. `fn_user_application_history`: adayın başvuru geçmişi
 
-**Senaryo:** Aday bütün başvurularını en yeniden eskiye görür. Durumu "Bekliyor" olan başvurunun yanında "Geri çek" butonu çıkar.
+**Senaryo:** Aday bir durum seçer (Tümü, Bekliyor, Onaylandı, Reddedildi) ve o durumdaki başvurularını en yeniden eskiye görür. Durumu "Bekliyor" olan başvurunun yanında "Geri çek" butonu çıkar.
 
-**Arayüzden çağrı:** `SELECT * FROM fn_user_application_history($1);`
+**Parametreler:** `p_status` ekrandaki filtreden gelir; "Tümü" seçilince `NULL` gönderilir ve bütün başvurular döner. `p_user_id` formdan değil oturumdan alınır, böylece aday yalnızca kendi başvurularını görür.
+
+**Arayüzden çağrı:** `SELECT * FROM fn_user_application_history($1, $2);`
 
 ```sql
-CREATE FUNCTION fn_user_application_history(p_user_id INTEGER)
+CREATE FUNCTION fn_user_application_history(p_user_id INTEGER, p_status TEXT)
 RETURNS TABLE (
   application_id INTEGER,
   animal_name    TEXT,
@@ -194,6 +196,7 @@ BEGIN
   JOIN species s  ON s.species_id = a.species_id
   JOIN shelter sh ON sh.shelter_id = a.shelter_id
   WHERE ap.user_id = p_user_id
+    AND (p_status IS NULL OR ap.status = p_status)
   ORDER BY ap.applied_at DESC, ap.application_id DESC;
 END;
 $$;

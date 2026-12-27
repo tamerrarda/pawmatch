@@ -101,17 +101,33 @@ BEGIN
   -- fn_user_application_history: own rows only, newest first
   INSERT INTO application (user_id, animal_id, applied_at) VALUES (v_user, v_plain, now() + INTERVAL '1 minute');
   INSERT INTO application (user_id, animal_id) VALUES (v_other, v_old);
-  SELECT COUNT(*) INTO v_count FROM fn_user_application_history(v_user);
+  SELECT COUNT(*) INTO v_count FROM fn_user_application_history(v_user, NULL);
   ASSERT v_count = 2, 'history: only the candidate''s own applications expected';
-  SELECT * INTO rec FROM fn_user_application_history(v_user) LIMIT 1;
+  SELECT * INTO rec FROM fn_user_application_history(v_user, NULL) LIMIT 1;
   ASSERT rec.animal_name = 'Sıradan' AND rec.status = 'pending' AND rec.decided_at IS NULL,
     'history: the newest application must come first';
-  SELECT * INTO rec FROM fn_user_application_history(v_user) OFFSET 1;
+  SELECT * INTO rec FROM fn_user_application_history(v_user, NULL) OFFSET 1;
   ASSERT rec.application_id = v_app AND rec.status = 'approved' AND rec.decided_at IS NOT NULL
      AND rec.note = 'Test notu' AND rec.species_name = 'Test Türü' AND rec.shelter_name = 'Test Barınağı',
     'history: approved application has wrong details';
-  SELECT COUNT(*) INTO v_count FROM fn_user_application_history(-1);
+  SELECT COUNT(*) INTO v_count FROM fn_user_application_history(-1, NULL);
   ASSERT v_count = 0, 'history: unknown user must return no rows';
+
+  -- Status filter: v_user has one approved and one pending application
+  SELECT * INTO rec FROM fn_user_application_history(v_user, 'approved');
+  ASSERT rec.application_id = v_app, 'history: the approved filter must return the approved application';
+  SELECT COUNT(*) INTO v_count FROM fn_user_application_history(v_user, 'approved');
+  ASSERT v_count = 1, 'history: the approved filter must return one row';
+  SELECT * INTO rec FROM fn_user_application_history(v_user, 'pending');
+  ASSERT rec.animal_name = 'Sıradan', 'history: the pending filter must return the pending application';
+  SELECT COUNT(*) INTO v_count FROM fn_user_application_history(v_user, 'pending');
+  ASSERT v_count = 1, 'history: the pending filter must not return other candidates'' rows';
+  SELECT COUNT(*) INTO v_count FROM fn_user_application_history(v_user, 'rejected');
+  ASSERT v_count = 0, 'history: the rejected filter must return no rows here';
+
+  -- Updating an older installation must not leave the one-parameter version behind
+  ASSERT to_regprocedure('fn_user_application_history(integer)') IS NULL,
+    'history: the old one-parameter version must be gone';
 
   RAISE NOTICE 'test_functions.sql: all checks passed';
 END;

@@ -18,6 +18,7 @@ Arayüz (Yunus) yalnızca burada listelenen nesneleri ve sorguları çağırır.
 - Hayvan sil (Req 4, 3, 12-T2): `DELETE FROM animal WHERE animal_id = $1;`. Başvurusu varsa RESTRICT hatası verir; silinirse T2 sayacı düşürür.
 - Başvuru onayla/reddet (Req 4, 12-T1): `UPDATE application SET status = $2, decided_at = now() WHERE application_id = $1;`
 - Sağlık kaydı ekle/düzenle (Req 4): `INSERT INTO health_record (animal_id, record_no, record_date, description, vet_name) VALUES ($1, (SELECT COALESCE(MAX(record_no), 0) + 1 FROM health_record WHERE animal_id = $1), $2, $3, $4);` / `UPDATE health_record SET description = $3 WHERE animal_id = $1 AND record_no = $2;`
+- Aşı kaydet (Req 4): `INSERT INTO animal_vaccine (animal_id, vaccine_id, applied_date) VALUES ($1, $2, $3);`. Sağlık ekranından çağrılır, tarih gelecekte olamaz. Her aşı hayvan başına bir kez kaydedilir; ikincisi `23505` hatası verir (`animal_vaccine_pkey`).
 - Aşı takip (Req 9): `$1 = vaccine_id` → o aşıyı olmamış sahiplenilebilir hayvanlar (EXCEPT).
 - İstatistik (Req 10): `$1 = min_adoptions` → tür bazında sahiplenme sayısı ve ortalama bekleme günü (GROUP BY + HAVING).
 - Barınak raporu (Req 11b): `SELECT * FROM fn_shelter_report($1);`
@@ -28,7 +29,7 @@ Arayüz (Yunus) yalnızca burada listelenen nesneleri ve sorguları çağırır.
 - Öneriler (Req 11a): `SELECT * FROM fn_recommend_animals($1, $2, $3);` (user_id, species_id, max_age).
 - Başvuru yap (Req 4, 12-T3): `INSERT INTO application (user_id, animal_id, note) VALUES ($1, $2, $3) RETURNING application_id;`. Hayvan sahiplendirilmişse T3 hata verir.
 - Başvuru geri çek (Req 4): `DELETE FROM application WHERE application_id = $1 AND user_id = $2 AND status = 'pending';`
-- Geçmişim (Req 11c): `SELECT * FROM fn_user_application_history($1);`
+- Geçmişim (Req 11c): `SELECT * FROM fn_user_application_history($1, $2);` (user_id, status). `user_id` oturumdan, `status` ekrandaki filtreden gelir: `'pending'`, `'approved'`, `'rejected'` ya da hepsi için `NULL`.
 
 ## Arayüzün yardımcı sorguları
 Kaynak: `app/src/queries.js` B bölümü. Sorumlu: Yunus. Ekranlardaki seçim kutularını, listeleri ve sayaçları doldurur; duyuru maddesi karşılamaz.
@@ -49,6 +50,13 @@ Kaynak: `app/src/queries.js` B bölümü. Sorumlu: Yunus. Ekranlardaki seçim ku
   ```
 - Tek hayvan (sağlık ekranı başlığı): `SELECT a.animal_id, a.name, s.name AS species, a.age, a.status FROM animal a JOIN species s ON s.species_id = a.species_id WHERE a.animal_id = $1;`
 - Sağlık kayıtları: `SELECT record_no, record_date, description, vet_name FROM health_record WHERE animal_id = $1 ORDER BY record_no DESC;`
+- Bir hayvanın aşıları (sağlık ekranı; `applied_date` boşsa aşı eksik):
+  ```sql
+  SELECT v.vaccine_id, v.name, v.is_mandatory, av.applied_date
+  FROM vaccine v
+  LEFT JOIN animal_vaccine av ON av.vaccine_id = v.vaccine_id AND av.animal_id = $1
+  ORDER BY v.is_mandatory DESC, v.name;
+  ```
 - Başvuru listesi (admin; `$1` = durum ya da NULL, bekleyenler üstte):
   ```sql
   SELECT ap.application_id, ap.status, ap.applied_at, ap.decided_at, ap.note,
@@ -90,7 +98,8 @@ Kaynak: `sql/05_triggers.sql`. Sorumlu: Baran Aktan. `<...>` yerine gerçek değ
   - `shelter`, `application`: SELECT, UPDATE
   - `adoption`: SELECT, INSERT
   - `health_record`: SELECT, INSERT, UPDATE
-  - `species`, `vaccine`, `animal_vaccine`: SELECT
+  - `species`, `vaccine`: SELECT
+  - `animal_vaccine`: SELECT, INSERT (kayıt değiştirilemez ve silinemez)
   - `app_user`: yalnızca `SELECT (user_id, full_name)`; şifre sütununu görmesi gerekmez.
 - `candidate_role`:
   - `v_adoptable_animals`, `animal`, `species`, `shelter`, `vaccine`, `animal_vaccine`: SELECT

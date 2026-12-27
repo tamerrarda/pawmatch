@@ -37,7 +37,7 @@ Genel şartlar: PostgreSQL kullanılacak. Arayüzü olan ve veritabanına bağla
 - 11: Üç fonksiyon; üçü de arayüzden parametre alır:
   - (a) `fn_recommend_animals(user_id, species_id, max_age)`: CURSOR + RECORD ile uygun hayvanları puanlar.
   - (b) `fn_shelter_report(shelter_id)`: doluluk oranı ve sahiplenme sayıları.
-  - (c) `fn_user_application_history(user_id)`: adayın başvuru geçmişi.
+  - (c) `fn_user_application_history(user_id, status)`: adayın başvuru geçmişi, seçilen duruma göre.
 - 12: İki ana trigger (T1, T2) ve bir ek kontrol (T3). T1 ve T2 RAISE NOTICE ile bilgilendirme mesajı verir, arayüz bu mesajları gösterir:
   - T1 `trg_application_approved` (AFTER UPDATE OF status ON application): onaylanınca hayvan 'adopted' olur, `current_count` azalır, `adoption` kaydı eklenir, aynı hayvana yapılmış diğer bekleyen başvurular reddedilir. Hayvan zaten sahiplenilmişse RAISE EXCEPTION. Karara bağlanmış başvurunun durumu değiştirilemez (RAISE EXCEPTION).
   - T2 `trg_animal_shelter_count` (BEFORE INSERT OR DELETE ON animal): INSERT'te kapasite kontrolü yapar (doluysa RAISE EXCEPTION) ve sayacı artırır; DELETE'te hayvan barınaktaysa sayacı azaltır. Böylece doluluk her durumda doğru kalır.

@@ -5,7 +5,8 @@ SET client_encoding = 'UTF8';
 
 DROP FUNCTION IF EXISTS fn_recommend_animals(INTEGER, INTEGER, INTEGER);
 DROP FUNCTION IF EXISTS fn_shelter_report(INTEGER);
-DROP FUNCTION IF EXISTS fn_user_application_history(INTEGER);
+DROP FUNCTION IF EXISTS fn_user_application_history(INTEGER);        -- version without the status filter
+DROP FUNCTION IF EXISTS fn_user_application_history(INTEGER, TEXT);
 
 
 -- Req 11a: function with RECORD + CURSOR.
@@ -147,10 +148,11 @@ END;
 $$;
 
 
--- Req 11c: every application of one candidate, newest first.
--- Scenario: the candidate follows the outcome of their applications. The screen
--- needs application_id and status to offer "Geri çek" on pending ones.
-CREATE FUNCTION fn_user_application_history(p_user_id INTEGER)
+-- Req 11c: applications of one candidate, newest first.
+-- Scenario: the candidate picks a status (pending, approved, rejected) and
+-- follows the outcome of those applications; p_status NULL returns all of them.
+-- The screen needs application_id and status to offer "Geri çek" on pending ones.
+CREATE FUNCTION fn_user_application_history(p_user_id INTEGER, p_status TEXT)
 RETURNS TABLE (
   application_id INTEGER,
   animal_name    TEXT,
@@ -172,6 +174,7 @@ BEGIN
   JOIN species s  ON s.species_id = a.species_id
   JOIN shelter sh ON sh.shelter_id = a.shelter_id
   WHERE ap.user_id = p_user_id
+    AND (p_status IS NULL OR ap.status = p_status)
   ORDER BY ap.applied_at DESC, ap.application_id DESC;
 END;
 $$;

@@ -3,7 +3,7 @@ import { Router } from 'express';
 import * as q from '../queries.js';
 import { flash } from '../flash.js';
 import { requireRole } from './auth.js';
-import { page, action, intField, textField, dateField, oneOf } from '../http.js';
+import { page, action, parseId, intField, textField, dateField, oneOf } from '../http.js';
 
 export const adminRouter = Router();
 adminRouter.use(requireRole('admin'));
@@ -63,17 +63,22 @@ adminRouter.post('/animals/:id/delete', action(async (req, res) => {
   res.redirect('/admin/animals');
 }));
 
-// Health records of one animal.
+// Health records and vaccines of one animal.
 adminRouter.get('/animals/:id/health', page(async (req, res) => {
-  const id = Number.parseInt(req.params.id, 10);
-  const [animal, records] = await req.db(async (c) => [
+  const id = parseId(req.params.id);
+  const [animal, records, vaccines] = id === null ? [] : await req.db(async (c) => [
     (await c.query(q.GET_ANIMAL, [id])).rows[0],
     (await c.query(q.LIST_HEALTH_RECORDS, [id])).rows,
+    (await c.query(q.LIST_ANIMAL_VACCINES, [id])).rows,
   ]);
   if (!animal) return res.status(404).render('error', {
     status: 404, title: 'Hayvan bulunamadı', message: 'Bu numarayla kayıtlı bir hayvan yok. Listeden tekrar seçin.',
   });
-  res.render('admin/health', { title: `Sağlık kaydı: ${animal.name}`, animal, records });
+  res.render('admin/health', {
+    title: `Sağlık ve aşı: ${animal.name}`, animal, records,
+    done: vaccines.filter((v) => v.applied_date),
+    missing: vaccines.filter((v) => !v.applied_date),
+  });
 }));
 
 adminRouter.post('/animals/:id/health', action(async (req, res) => {
@@ -86,6 +91,16 @@ adminRouter.post('/animals/:id/health', action(async (req, res) => {
   ];
   await req.db((c) => c.query(q.ADD_HEALTH_RECORD, params));
   flash(req, 'success', 'Sağlık kaydı eklendi.');
+  res.redirect(`/admin/animals/${id}/health`);
+}));
+
+// Req 4 (insert): records a vaccine the animal has had.
+adminRouter.post('/animals/:id/vaccines', action(async (req, res) => {
+  const id = intField(req.params.id, 'Hayvan', { min: 1 });
+  const vaccineId = intField(req.body.vaccine_id, 'Aşı', { min: 1 });
+  const appliedDate = dateField(req.body.applied_date, 'Aşı tarihi');
+  await req.db((c) => c.query(q.ADD_ANIMAL_VACCINE, [id, vaccineId, appliedDate]));
+  flash(req, 'success', 'Aşı kaydedildi.');
   res.redirect(`/admin/animals/${id}/health`);
 }));
 
