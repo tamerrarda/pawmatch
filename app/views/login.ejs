@@ -2,7 +2,7 @@
 <div class="login">
   <section class="login-hero">
     <a class="brand brand-light" href="/login"><span class="brand-mark"><svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><ellipse cx="16" cy="21" rx="7" ry="6"/><circle cx="7" cy="13" r="3"/><circle cx="12.5" cy="7.5" r="3"/><circle cx="19.5" cy="7.5" r="3"/><circle cx="25" cy="13" r="3"/></svg></span> PawMatch</a>
-    <div class="mascot" data-mascot role="img" aria-label="Sürükleyerek 360 derece çevrilebilen golden retriever yavrusu"><img src="/img/mascot-dog.png" alt="" width="836" height="919" draggable="false"></div>
+    <div class="mascot" data-mascot role="img" aria-label="Sürükleyerek 360 derece çevrilebilen golden retriever yavrusu"><span class="mascot-loader" aria-hidden="true"></span></div>
     <p class="mascot-hint">Sürükleyerek 360° çevir</p>
     <div class="login-copy">
       <h1>Her pati bir <em>yuva</em> bekliyor.</h1>
@@ -36,7 +36,8 @@
   </section>
 </div>
 <script type="importmap">{ "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three-addons/" } }</script>
-<script type="module" src="/js/mascot-glb.js?v=7"></script>
+<link rel="preload" href="/models/dog.glb" as="fetch" crossorigin>
+<script type="module" src="/js/mascot-glb.js?v=8"></script>
 <script>
   document.querySelectorAll('[data-reveal]').forEach((b) => b.addEventListener('click', () => {
     const input = document.getElementById(b.dataset.reveal);
