@@ -46,7 +46,7 @@ export function page(handler) {
     } catch (err) {
       if (!isPgError(err)) console.error(err);
       else console.warn(`[pg ${err.code}] ${err.message}`);
-      res.status(500).render('error', { title: 'Hata', message: toTurkishMessage(err) });
+      res.status(500).render('error', { status: 500, title: 'Bir şeyler ters gitti', message: toTurkishMessage(err) });
     }
   };
 }

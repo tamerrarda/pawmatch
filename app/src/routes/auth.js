@@ -21,7 +21,7 @@ export function requireRole(role) {
       return res.redirect('/login');
     }
     if (user.role !== role) {
-      return res.status(403).render('error', { title: 'Yetkisiz', message: 'Bu sayfaya erişim yetkiniz yok.' });
+      return res.status(403).render('error', { status: 403, title: 'Yetkisiz', message: 'Bu sayfaya erişim yetkiniz yok.' });
     }
     req.db = (fn) => runAs(req, fn);
     next();

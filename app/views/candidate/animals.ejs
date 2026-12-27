@@ -1,7 +1,7 @@
 <%- include('../partials/header') %>
 <section class="hero">
   <div class="hero-copy">
-    <span class="pill"><%= searching ? `${animals.length} dost aramana uyuyor` : `${animals.length} dost yuva bekliyor` %></span>
+    <span class="pill"><%= searching ? `${total} dost aramana uyuyor` : `${total} dost yuva bekliyor` %></span>
     <h1>Yeni en iyi <em>dostunla</em> tanış.</h1>
     <p>Barınaklardaki dostlarımıza göz at, sana en uygun olanları gör ve sahiplenme başvurunu birkaç adımda yap.</p>
     <div class="hero-actions">
@@ -10,7 +10,7 @@
     </div>
   </div>
   <div class="stage">
-    <div class="float float-1"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><div><strong><%= animals.length %></strong><span><%= searching ? 'sonuç' : 'yuva bekleyen dost' %></span></div></div>
+    <div class="float float-1"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><div><strong><%= total %></strong><span><%= searching ? 'sonuç' : 'yuva bekleyen dost' %></span></div></div>
     <div class="float float-2"><span class="ic"><svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><ellipse cx="16" cy="21" rx="7" ry="6"/><circle cx="7" cy="13" r="3"/><circle cx="12.5" cy="7.5" r="3"/><circle cx="19.5" cy="7.5" r="3"/><circle cx="25" cy="13" r="3"/></svg></span><div><strong><%= species.length %></strong><span>farklı tür</span></div></div>
     <div class="mascot" data-mascot role="img" aria-label="Sürükleyerek 360 derece çevrilebilen golden retriever yavrusu"><img src="/img/mascot-dog.png" alt="" width="836" height="919" draggable="false"></div>
     <p class="mascot-hint">Sürükleyerek 360° çevir</p>
@@ -36,7 +36,7 @@
 
 <section class="section" id="dostlar">
   <div class="sec-head">
-    <div><h2><%= searching ? 'Arama sonuçları' : 'Yuva bekleyen dostlar' %></h2><p><%= animals.length %> dost listeleniyor</p></div>
+    <div><h2><%= searching ? 'Arama sonuçları' : 'Yuva bekleyen dostlar' %></h2><p><%= searching ? `${total} dost listeleniyor` : `${total} dosttan ${animals.length ? (pageNo - 1) * pageSize + 1 : 0}–${(pageNo - 1) * pageSize + animals.length} arası gösteriliyor` %></p></div>
     <nav class="chips" aria-label="Türe göre süz">
       <a class="chip <%= !query.species_id ? 'active' : '' %>" href="/animals#dostlar">Tümü</a>
       <% for (const s of species) { %>
@@ -50,6 +50,13 @@
   <div class="grid cards">
     <% for (const animal of animals) { %><%- include('../partials/animal-card', { animal }) %><% } %>
   </div>
+  <% if (pageCount > 1) { %>
+  <nav class="pager" aria-label="Sayfalar">
+    <% if (pageNo > 1) { %><a class="btn btn-sm" href="?page=<%= pageNo - 1 %>#dostlar">← Önceki</a><% } %>
+    <span class="muted">Sayfa <%= pageNo %> / <%= pageCount %></span>
+    <% if (pageNo < pageCount) { %><a class="btn btn-sm" href="?page=<%= pageNo + 1 %>#dostlar">Sonraki →</a><% } %>
+  </nav>
+  <% } %>
 </section>
 
 <section class="section">

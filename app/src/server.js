@@ -38,7 +38,10 @@ app.use('/admin', adminRouter);
 app.use(candidateRouter);
 
 app.use((req, res) => {
-  res.status(404).render('error', { title: 'Bulunamadı', message: 'Aradığınız sayfa bulunamadı.' });
+  res.status(404).render('error', {
+    status: 404, title: 'Sayfa bulunamadı',
+    message: 'Aradığınız sayfa taşınmış ya da hiç var olmamış olabilir. Adresi kontrol edin ya da ana sayfaya dönün.',
+  });
 });
 
 const port = Number(process.env.PORT) || 3000;

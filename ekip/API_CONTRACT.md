@@ -23,12 +23,43 @@ Arayüz (Yunus) yalnızca burada listelenen nesneleri ve sorguları çağırır.
 - Barınak raporu (Req 11b): `SELECT * FROM fn_shelter_report($1);`
 
 ## Aday (candidate)
-- Ana sayfa (Req 6): `SELECT * FROM v_adoptable_animals;`
+- Ana sayfa (Req 6): `SELECT * FROM v_adoptable_animals ORDER BY animal_id LIMIT $1 OFFSET $2;` (sayfa başına 24 hayvan). Toplam sayı için: `SELECT COUNT(*)::int AS total FROM v_adoptable_animals;`. Arama sorgusu sayfalanmaz.
 - Arama (Req 5, 7): `SELECT * FROM v_adoptable_animals WHERE species_id = $1 AND age BETWEEN $2 AND $3;`. Arama `idx_animal_species_age` index'ini kullanır; bunun için view `species_id` ve `age` sütunlarını döndürmeli.
 - Öneriler (Req 11a): `SELECT * FROM fn_recommend_animals($1, $2, $3);` (user_id, species_id, max_age).
 - Başvuru yap (Req 4, 12-T3): `INSERT INTO application (user_id, animal_id, note) VALUES ($1, $2, $3) RETURNING application_id;`. Hayvan sahiplendirilmişse T3 hata verir.
 - Başvuru geri çek (Req 4): `DELETE FROM application WHERE application_id = $1 AND user_id = $2 AND status = 'pending';`
 - Geçmişim (Req 11c): `SELECT * FROM fn_user_application_history($1);`
+
+## Arayüzün yardımcı sorguları
+Kaynak: `app/src/queries.js` B bölümü. Sorumlu: Yunus. Ekranlardaki seçim kutularını, listeleri ve sayaçları doldurur; duyuru maddesi karşılamaz.
+- Giriş sorgusu üst çubuktaki ad için `full_name` sütununu da okur: `SELECT user_id, full_name, role, password_hash FROM app_user WHERE email = $1;`
+- Tür listesi (formlar): `SELECT species_id, name FROM species ORDER BY name;`
+- Barınak listesi (panel, hayvan ekle, barınak raporu): `SELECT shelter_id, name, city, capacity, current_count, ROUND(100.0 * current_count / capacity, 1) AS occupancy_pct FROM shelter ORDER BY name;`
+- Aşı listesi (aşı takip): `SELECT vaccine_id, name, is_mandatory FROM vaccine ORDER BY name;`
+- Hayvan sayısı (admin listesi): `SELECT COUNT(*)::int AS total FROM animal;`
+- Hayvan listesi (admin, sayfalı; `$1` = sayfa boyu, `$2` = başlangıç):
+  ```sql
+  SELECT a.animal_id, a.name, s.name AS species, sh.name AS shelter,
+         a.age, a.gender, a.status, a.intake_date
+  FROM animal a
+  JOIN species s ON s.species_id = a.species_id
+  JOIN shelter sh ON sh.shelter_id = a.shelter_id
+  ORDER BY a.animal_id DESC
+  LIMIT $1 OFFSET $2;
+  ```
+- Tek hayvan (sağlık ekranı başlığı): `SELECT a.animal_id, a.name, s.name AS species, a.age, a.status FROM animal a JOIN species s ON s.species_id = a.species_id WHERE a.animal_id = $1;`
+- Sağlık kayıtları: `SELECT record_no, record_date, description, vet_name FROM health_record WHERE animal_id = $1 ORDER BY record_no DESC;`
+- Başvuru listesi (admin; `$1` = durum ya da NULL, bekleyenler üstte):
+  ```sql
+  SELECT ap.application_id, ap.status, ap.applied_at, ap.decided_at, ap.note,
+         u.full_name AS applicant, a.animal_id, a.name AS animal
+  FROM application ap
+  JOIN app_user u ON u.user_id = ap.user_id
+  JOIN animal a ON a.animal_id = ap.animal_id
+  WHERE ($1::text IS NULL OR ap.status = $1)
+  ORDER BY (ap.status = 'pending') DESC, ap.applied_at DESC;
+  ```
+- Bekleyen başvuru sayısı (panel): `SELECT COUNT(*)::int AS total FROM application WHERE status = 'pending';`
 
 ## Fonksiyonların döndürdüğü sütunlar (Req 11)
 Kaynak: `sql/04_functions.sql`. Sorumlu: Baran Aktan.
