@@ -1,6 +1,6 @@
 // Login mascot: the puppy's 3D model (GLB). Drag to turn it all the way round;
-// it does not move by itself. Until the model has loaded, the still picture
-// inside [data-mascot] is shown.
+// it does not move by itself. While the model loads a small loader is shown;
+// the model then fades in. If WebGL or the download fails, a still picture is shown.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -85,15 +85,34 @@ async function start(el) {
     camera.aspect = width / Math.max(height, 1);
     camera.updateProjectionMatrix();
   };
-  el.replaceChildren(renderer.domElement);
+  const canvas = renderer.domElement;
+  canvas.classList.add('mascot-canvas');
+  el.replaceChildren(canvas);
   new ResizeObserver(resize).observe(el);
   resize();
 
+  let shown = false;
   renderer.setAnimationLoop(() => {
     controls.update();
     renderer.render(scene, camera);
+    if (!shown) {
+      shown = true;
+      requestAnimationFrame(() => canvas.classList.add('is-ready'));
+    }
   });
 }
 
+function showStill(el) {
+  const img = Object.assign(document.createElement('img'), {
+    src: '/img/mascot-dog.png', alt: '', width: 836, height: 919, draggable: false,
+  });
+  el.replaceChildren(img);
+}
+
 const host = document.querySelector('[data-mascot]');
-if (host) start(host).catch((err) => console.warn('mascot-glb:', err));
+if (host) {
+  start(host).catch((err) => {
+    console.warn('mascot-glb:', err);
+    showStill(host);
+  });
+}

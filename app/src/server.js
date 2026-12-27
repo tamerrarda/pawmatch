@@ -18,10 +18,13 @@ app.set('views', path.join(here, '../views'));
 app.locals.labels = labels;
 app.locals.today = today;
 
+// The model and three.js are large and rarely change, so let browsers keep them for an hour.
+const longCache = { maxAge: '1h' };
+app.use('/models', express.static(path.join(here, '../public/models'), longCache));
 app.use(express.static(path.join(here, '../public')));
 // three.js build and addons for the 3D login mascot
-app.use('/vendor/three', express.static(path.join(here, '../node_modules/three/build')));
-app.use('/vendor/three-addons', express.static(path.join(here, '../node_modules/three/examples/jsm')));
+app.use('/vendor/three', express.static(path.join(here, '../node_modules/three/build'), longCache));
+app.use('/vendor/three-addons', express.static(path.join(here, '../node_modules/three/examples/jsm'), longCache));
 app.use(express.urlencoded({ extended: false }));
 
 if (!process.env.SESSION_SECRET) {
