@@ -4,15 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= title %> · PawMatch</title>
+  <% if (locals.showPuppy) { %>
+    <link rel="preload" href="/img/<%= locals.loginGreeting ? 'puppy-login' : 'puppy-intro' %>.webp" as="image" fetchpriority="high">
+    <link rel="preload" href="/img/puppy-room.webp" as="image" fetchpriority="high">
+    <link rel="preload" href="/models/dog-animated.glb" as="fetch" crossorigin>
+    <script type="importmap">{ "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three-addons/" } }</script>
+    <link rel="modulepreload" href="/vendor/three/three.core.js">
+    <link rel="modulepreload" href="/vendor/three/three.module.js">
+    <script type="module" src="/js/mascot-glb.js?v=14"></script>
+  <% } %>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="/css/app.css?v=12">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css?v=15">
+  <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 </head>
 <body>
 <%
-  const paw = '<span class="brand-mark"><svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><ellipse cx="16" cy="21" rx="7" ry="6"/><circle cx="7" cy="13" r="3"/><circle cx="12.5" cy="7.5" r="3"/><circle cx="19.5" cy="7.5" r="3"/><circle cx="25" cy="13" r="3"/></svg></span>';
   const initials = user ? user.name.split(' ').map((w) => w[0]).join('').slice(0, 2) : '';
   const isActive = (href) => currentPath === href || (href !== '/admin' && currentPath.startsWith(href + '/'));
 %>
@@ -25,7 +33,7 @@
 %>
 <header class="topbar<%= isAdmin ? ' topbar-admin' : '' %>">
   <div class="topbar-inner">
-    <a class="brand" href="<%= isAdmin ? '/admin' : '/animals' %>"><%- paw %> PawMatch</a>
+    <a class="brand" href="<%= isAdmin ? '/admin' : '/animals' %>"><%- include('brand') %></a>
     <nav class="top-nav">
       <% for (const [href, text] of links) { %>
         <a href="<%= href %>" class="<%= isActive(href) ? 'active' : '' %>"><%= text %></a>

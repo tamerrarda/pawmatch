@@ -27,9 +27,8 @@ h1 small { font-size: .55em; font-weight: 600; letter-spacing: 0; }
 .lead { margin: 0 0 1.25rem; }
 
 .brand { display: inline-flex; align-items: center; gap: .6rem; font-weight: 800; font-size: 1.3rem; letter-spacing: -0.02em; text-decoration: none; color: var(--primary); flex: none; }
-.brand-mark { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--primary); color: #fff; flex: none; }
-.brand-light { color: #fff; }
-.brand-light .brand-mark { background: #fff; color: var(--primary); }
+.brand-mark { width: 38px; height: 38px; flex: none; }
+.login-hero .brand-mark { width: 44px; height: 44px; padding: 4px; border-radius: 12px; background: #fffaf1; }
 
 /* ---------- Top bar (staff and candidates) ---------- */
 .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--cream); color: #8a5a00; display: grid; place-items: center; font-weight: 800; font-size: .85rem; flex: none; }
@@ -175,14 +174,25 @@ td.actions > * { display: inline-flex; gap: .45rem; vertical-align: middle; marg
 .hero-copy p { margin: 0 0 1.75rem; max-width: 30rem; color: rgba(255, 255, 255, .92); font-size: 1.05rem; }
 .hero-actions { display: flex; gap: .75rem; flex-wrap: wrap; position: relative; z-index: 1; }
 .hero-actions .btn { min-height: 48px; padding: 0 1.4rem; }
-.stage { background: radial-gradient(120% 90% at 50% 100%, #f6d899 0%, var(--cream) 45%, #fbf6ea 100%); border-radius: var(--radius); position: relative; min-height: 460px; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
-.stage .mascot { flex: 1; min-height: 380px; margin: 0; }
-.float { position: absolute; z-index: 1; background: #fff; border-radius: 16px; padding: .7rem 1rem; box-shadow: 0 10px 30px rgba(60, 40, 0, .12); display: flex; align-items: center; gap: .7rem; font-size: .85rem; pointer-events: none; }
+.stage {
+  position: relative;
+  isolation: isolate;
+  min-height: 460px;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #ffdab8;
+  color: #371509;
+  display: grid;
+  grid-template-rows: 83% 1fr;
+}
+.stage .mascot-hint { margin: .6rem 0 0; padding: 0 1rem; }
+.float { position: absolute; z-index: 1; background: #fffaf1ed; border-radius: 14px; padding: .5rem .75rem; box-shadow: 0 4px 16px rgba(60, 40, 0, .1); display: flex; align-items: center; gap: .5rem; font-size: .76rem; pointer-events: none; }
 .float strong { display: block; font-size: 1.2rem; line-height: 1.1; }
 .float span { color: var(--muted); }
 .float .ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); flex: none; }
-.float-1 { top: 1.25rem; left: 1.25rem; }
-.float-2 { top: 6.25rem; right: 1.25rem; }
+.float-1 { top: 4%; left: 4%; }
+.float-2 { top: 4%; right: 4%; }
 .float-2 .ic { background: var(--teal-soft); color: var(--teal); }
 
 /* Page banner: the home hero's orange panel, sized for inner pages. A form after
@@ -247,27 +257,71 @@ td.actions > * { display: inline-flex; gap: .45rem; vertical-align: middle; marg
 .step.hl p { color: rgba(255, 255, 255, .9); }
 
 /* ---------- 3D mascot (login and candidate home) ---------- */
-.mascot { flex: 1; min-height: 340px; cursor: grab; touch-action: pan-y; display: grid; place-items: center; user-select: none; position: relative; outline: none; }
+.mascot { position: absolute; inset: 8% 0 1%; cursor: grab; touch-action: pan-y; display: grid; place-items: center; user-select: none; container-type: size; }
 .mascot:active { cursor: grabbing; }
+.mascot:focus-visible { outline: 3px solid currentColor; outline-offset: -4px; border-radius: 16px; }
 .mascot canvas { width: 100% !important; height: 100% !important; display: block; align-self: stretch; justify-self: stretch; }
-.mascot img { width: min(80%, 380px); height: auto; max-height: 420px; object-fit: contain; pointer-events: none; }
-.mascot-canvas { opacity: 0; transform: scale(.96); transition: opacity .6s ease, transform .6s ease; }
-.mascot-canvas.is-ready { opacity: 1; transform: none; }
-.mascot-loader { width: 42px; height: 42px; border-radius: 50%; border: 3px solid currentColor; border-right-color: transparent; opacity: .35; animation: mascot-spin .9s linear infinite; }
-@keyframes mascot-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) {
-  .mascot-canvas { transition: none; transform: none; }
-  .mascot-loader { animation-duration: 2.4s; }
+/* The home and login greetings each contain 18 frames of Merhaba.
+   The 88% anchor matches the paw line in the WebGL resize handler. */
+.puppy-intro {
+  position: absolute;
+  top: 88%;
+  left: 50%;
+  transform: translate(-50%, -88%);
+  width: min(100%, 110cqh);
+  aspect-ratio: 11 / 10;
+  overflow: hidden;
+  pointer-events: none;
 }
+.puppy-intro img {
+  display: block;
+  width: 1800%;
+  max-width: none;
+  height: 100%;
+  animation: greet 1.125s steps(18, jump-none) infinite alternate;
+}
+.login-hero .puppy-intro img { animation-duration: .75s; will-change: transform; }
+@keyframes greet { to { transform: translateX(calc(-100% * 17 / 18)); } }
+@media (prefers-reduced-motion: reduce) { .puppy-intro img { animation: none; } }
+.mascot-hint { text-align: center; font-size: .82rem; font-weight: 700; }
 
 /* ---------- Login ---------- */
 .login { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; gap: 1rem; padding: 1rem; }
-.login-hero { background: var(--primary); color: #fff; border-radius: 26px; padding: 2rem 2.25rem 2.5rem; display: flex; flex-direction: column; position: relative; overflow: hidden; min-width: 0; }
-.login-hero::before { content: ""; position: absolute; left: 50%; top: 44%; width: 480px; height: 480px; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 226, 170, .5), rgba(255, 226, 170, 0) 68%); pointer-events: none; }
-.login-hero > * { position: relative; }
-.login-copy h1 { font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.06; margin: 0 0 .75rem; }
-.login-copy h1 em { font-style: normal; color: var(--gold); }
-.login-copy p { margin: 0; font-size: 1.05rem; color: rgba(255, 255, 255, .92); max-width: 30rem; }
+.login-hero {
+  background: #ffdab8;
+  color: #371509;
+  border-radius: clamp(24px, 2.2vw, 38px);
+  display: grid;
+  grid-template-rows: minmax(460px, 76%) auto 1fr;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 680px;
+  isolation: isolate;
+}
+.puppy-scene { position: relative; }
+/* Anchor the rug and the canvas to the same box, even when the copy wraps. */
+.puppy-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -26%;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(transparent 73%, #ffdab8b5 82%, #ffdab8 100%),
+              url('/img/puppy-room.webp') center / 100% 100% no-repeat;
+}
+.puppy-scene .brand {
+  position: absolute;
+  top: 6%;
+  left: 5%;
+  color: inherit;
+  font-size: clamp(1.3rem, 1.75vw, 1.85rem);
+  z-index: 1;
+}
+.login-hero .mascot-hint { margin: .5rem 0 0; font-size: clamp(.8rem, 1vw, 1rem); }
+.login-copy { padding: clamp(.85rem, 2.4vh, 2rem) 5% 1rem; }
+.login-copy h1 { font-size: clamp(1.85rem, 3.1vw, 3.2rem); letter-spacing: -.04em; line-height: 1.1; margin: 0 0 .65rem; }
+.login-copy h1 em { font-style: normal; color: var(--primary); }
+.login-copy p { margin: 0; font-size: clamp(1rem, 1.21vw, 1.25rem); font-weight: 500; max-width: 30em; line-height: 1.4; }
 .login-form { display: grid; place-items: center; padding: 2rem 1.25rem; min-width: 0; }
 .login-form form { width: 100%; max-width: 400px; }
 .form-head { display: grid; gap: .4rem; margin-bottom: .25rem; }
@@ -291,11 +345,17 @@ td.actions > * { display: inline-flex; gap: .45rem; vertical-align: middle; marg
 .error-actions { display: flex; gap: .75rem; flex-wrap: wrap; justify-content: center; }
 
 /* ---------- Responsive ---------- */
+/* Leave the lower left of the stage clear for the overlapping search form. */
+@media (min-width: 1001px) {
+  .stage .mascot-hint { text-align: right; padding-right: 1.5rem; }
+}
+@media (min-width: 1001px) and (max-width: 1160px) {
+  .stage .mascot-hint span { display: none; }
+}
 @media (max-width: 1000px) {
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero { grid-template-columns: 1fr; }
-  .stage { order: -1; min-height: 360px; }
-  .stage .mascot { min-height: 300px; }
+  .stage { order: -1; height: clamp(320px, 92vw, 650px); min-height: 0; grid-template-rows: 87% 1fr; }
   .hero-copy { padding-bottom: 2.25rem; }
   .search { margin: 1.25rem 0 0; width: 100%; grid-template-columns: 1fr 1fr; }
   .search > label:first-child, .search-actions { grid-column: 1 / -1; }
@@ -303,8 +363,11 @@ td.actions > * { display: inline-flex; gap: .45rem; vertical-align: middle; marg
 }
 @media (max-width: 900px) {
   .login { grid-template-columns: 1fr; padding: .75rem; }
-  .login-hero { padding: 1.5rem 1.5rem 1.75rem; }
-  .login-hero .mascot { min-height: 280px; }
+  .login-hero { grid-template-rows: clamp(255px, 80vw, 510px) auto auto; min-height: 0; }
+  .login-copy { padding: 1rem 5% 1.5rem; }
+  .login-copy h1 { font-size: clamp(1.5rem, 6.2vw, 2.4rem); }
+  .puppy-scene .brand { top: 4%; font-size: 1.15rem; }
+  .login-hero .brand-mark { width: 34px; height: 34px; padding: 3px; border-radius: 9px; }
   .login-form { padding: 1.5rem .5rem 2.5rem; }
 }
 @media (max-width: 820px) {
@@ -325,7 +388,7 @@ td.actions > * { display: inline-flex; gap: .45rem; vertical-align: middle; marg
   .top-nav { gap: .15rem; }
   .top-nav a { padding: .45rem .75rem; font-size: .88rem; }
   .brand { font-size: 1.2rem; }
-  .brand-mark { width: 34px; height: 34px; border-radius: 11px; }
+  .brand-mark { width: 34px; height: 34px; }
   .inline-form label { flex: 1 1 100%; }
   .page-head .tabs { width: 100%; }
   .tabs { display: grid; grid-template-columns: 1fr 1fr; border-radius: 18px; }
@@ -340,8 +403,5 @@ td.actions > * { display: inline-flex; gap: .45rem; vertical-align: middle; marg
   .form-actions .btn { flex: 1; }
   .form-head h2 { font-size: 1.7rem; }
   .roles { grid-template-columns: 1fr; }
-  .login-copy h1 { font-size: 2rem; }
-  .login-copy p { font-size: 1rem; }
-  .stage { min-height: 320px; }
-  .stage .mascot { min-height: 270px; }
+  .login-copy p { font-size: .94rem; }
 }

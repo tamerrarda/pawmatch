@@ -1,4 +1,4 @@
-<%- include('../partials/header') %>
+<%- include('../partials/header', { showPuppy: true }) %>
 <section class="hero">
   <div class="hero-copy">
     <span class="pill"><%= searching ? `${total} dost aramana uyuyor` : `${total} dost yuva bekliyor` %></span>
@@ -12,7 +12,10 @@
   <div class="stage">
     <div class="float float-1"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><div><strong><%= total %></strong><span><%= searching ? 'sonuç' : 'yuva bekleyen dost' %></span></div></div>
     <div class="float float-2"><span class="ic"><svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><ellipse cx="16" cy="21" rx="7" ry="6"/><circle cx="7" cy="13" r="3"/><circle cx="12.5" cy="7.5" r="3"/><circle cx="19.5" cy="7.5" r="3"/><circle cx="25" cy="13" r="3"/></svg></span><div><strong><%= species.length %></strong><span>farklı tür</span></div></div>
-    <div class="mascot" data-mascot role="img" aria-label="Sürükleyerek 360 derece çevrilebilen golden retriever yavrusu"><span class="mascot-loader" aria-hidden="true"></span></div>
+    <div class="puppy-scene">
+      <%- include('../partials/mascot') %>
+    </div>
+    <p class="mascot-hint">Pati için dokun<span> · Çevirmek için sürükle</span></p>
   </div>
 </section>
 
@@ -67,7 +70,4 @@
     <div class="step"><span class="n">4</span><h3>Yuva</h3><p>Onaylanınca dostun yeni evine gelir, barınak doluluğu güncellenir.</p></div>
   </div>
 </section>
-<script type="importmap">{ "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three-addons/" } }</script>
-<link rel="preload" href="/models/dog.glb" as="fetch" crossorigin>
-<script type="module" src="/js/mascot-glb.js?v=8"></script>
 <%- include('../partials/footer') %>
