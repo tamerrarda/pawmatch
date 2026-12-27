@@ -1,7 +1,19 @@
 <%- include('partials/header') %>
-<section class="card error-card">
+<% const code = typeof status === 'number' ? String(status) : null; %>
+<section class="error-page">
+  <% if (code) { %>
+  <div class="error-code" aria-hidden="true">
+    <span><%= code[0] %></span>
+    <span class="error-paw"><svg viewBox="0 0 32 32" fill="currentColor"><ellipse cx="16" cy="21" rx="7" ry="6"/><circle cx="7" cy="13" r="3"/><circle cx="12.5" cy="7.5" r="3"/><circle cx="19.5" cy="7.5" r="3"/><circle cx="25" cy="13" r="3"/></svg></span>
+    <span><%= code[2] %></span>
+  </div>
+  <% } %>
+  <span class="error-tag"><%= code ? `Hata ${code}` : 'Bir sorun oluştu' %></span>
   <h1><%= title %></h1>
   <p><%= message %></p>
-  <p><a href="/" class="btn">Ana sayfaya dön</a></p>
+  <div class="error-actions">
+    <a href="/" class="btn btn-primary">Ana sayfaya dön</a>
+    <button type="button" class="btn" onclick="history.back()">Geri dön</button>
+  </div>
 </section>
 <%- include('partials/footer') %>

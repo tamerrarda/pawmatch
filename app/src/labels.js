@@ -17,6 +17,8 @@ export const labels = {
     adoptions: 'Sahiplenme', avg_wait_days: 'Ort. bekleme (gün)', score: 'Puan',
     capacity: 'Kapasite', current_count: 'Mevcut', occupancy_rate: 'Doluluk', occupancy_pct: 'Doluluk (%)',
     intake_date: 'Kabul tarihi', animal_name: 'Hayvan',
+    vaccine_count: 'Aşı sayısı', reason: 'Öneri nedeni', total_adoptions: 'Toplam sahiplenme',
+    adoptions_last_30_days: 'Son 30 günde sahiplenme', pending_applications: 'Bekleyen başvuru',
   },
 };
 

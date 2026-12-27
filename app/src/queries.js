@@ -1,7 +1,7 @@
 // Every SQL statement the interface runs, in one place.
 // Section A mirrors ekip/API_CONTRACT.md word for word.
-// Section B lists supporting queries the screens need but the contract does not
-// cover yet; they must be added to API_CONTRACT.md at the first meeting.
+// Section B lists the supporting queries; API_CONTRACT.md documents them under
+// "Arayüzün yardımcı sorguları".
 
 // ---------- A. Contract (ekip/API_CONTRACT.md) ----------
 
@@ -67,8 +67,14 @@ export const SPECIES_STATS = `
 export const SHELTER_REPORT = `SELECT * FROM fn_shelter_report($1)`;
 
 // Candidate
-// Req 6
-export const ADOPTABLE_ANIMALS = `SELECT * FROM v_adoptable_animals`;
+// Req 6: paginated ($1 = page size, $2 = offset); the seed holds about 500 animals.
+export const ADOPTABLE_ANIMALS = `
+  SELECT * FROM v_adoptable_animals
+  ORDER BY animal_id
+  LIMIT $1 OFFSET $2`;
+
+// Req 6: total for the home page counter and pager.
+export const COUNT_ADOPTABLE = `SELECT COUNT(*)::int AS total FROM v_adoptable_animals`;
 
 // Req 5, 7: uses idx_animal_species_age.
 export const SEARCH_ANIMALS = `
@@ -91,7 +97,7 @@ export const WITHDRAW_APPLICATION = `
 // Req 11c
 export const APPLICATION_HISTORY = `SELECT * FROM fn_user_application_history($1)`;
 
-// ---------- B. Supporting queries (to be added to the contract) ----------
+// ---------- B. Supporting queries (API_CONTRACT.md: Arayüzün yardımcı sorguları) ----------
 
 export const LIST_SPECIES = `SELECT species_id, name FROM species ORDER BY name`;
 

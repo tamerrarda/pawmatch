@@ -70,7 +70,9 @@ adminRouter.get('/animals/:id/health', page(async (req, res) => {
     (await c.query(q.GET_ANIMAL, [id])).rows[0],
     (await c.query(q.LIST_HEALTH_RECORDS, [id])).rows,
   ]);
-  if (!animal) return res.status(404).render('error', { title: 'Bulunamadı', message: 'Hayvan bulunamadı.' });
+  if (!animal) return res.status(404).render('error', {
+    status: 404, title: 'Hayvan bulunamadı', message: 'Bu numarayla kayıtlı bir hayvan yok. Listeden tekrar seçin.',
+  });
   res.render('admin/health', { title: `Sağlık kaydı: ${animal.name}`, animal, records });
 }));
 
@@ -110,8 +112,9 @@ adminRouter.get('/applications', page(async (req, res) => {
 adminRouter.post('/applications/:id/decision', action(async (req, res) => {
   const id = intField(req.params.id, 'Başvuru', { min: 1 });
   const decision = oneOf(req.body.decision, 'Karar', ['approved', 'rejected']);
-  await req.db((c) => c.query(q.DECIDE_APPLICATION, [id, decision]));
-  flash(req, 'success', decision === 'approved' ? 'Başvuru onaylandı.' : 'Başvuru reddedildi.');
+  const { rowCount } = await req.db((c) => c.query(q.DECIDE_APPLICATION, [id, decision]));
+  if (!rowCount) flash(req, 'error', `#${id} numaralı başvuru bulunamadı.`);
+  else flash(req, 'success', decision === 'approved' ? 'Başvuru onaylandı.' : 'Başvuru reddedildi.');
   res.redirect('/admin/applications');
 }));
 

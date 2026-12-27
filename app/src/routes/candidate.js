@@ -8,6 +8,8 @@ import { page, action, intField, textField, ValidationError } from '../http.js';
 export const candidateRouter = Router();
 candidateRouter.use(requireRole('candidate'));
 
+const PAGE_SIZE = 24;
+
 // Req 6 (view) and Req 5 + 7 (search by species and age range, uses the index).
 candidateRouter.get('/animals', page(async (req, res) => {
   const { species_id, min_age, max_age } = req.query;
@@ -25,16 +27,28 @@ candidateRouter.get('/animals', page(async (req, res) => {
       error = err.message;
     }
   }
-  const [species, animals] = await req.db(async (c) => [
-    (await c.query(q.LIST_SPECIES)).rows,
-    params
-      ? (await c.query(q.SEARCH_ANIMALS, params)).rows
-      : error ? [] : (await c.query(q.ADOPTABLE_ANIMALS)).rows,
-  ]);
+  // Only the home listing is paginated; the search query stays as in the contract (Req 7).
+  let pageNo = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+  let pageCount = 1;
+  const [species, animals, total] = await req.db(async (c) => {
+    const list = (await c.query(q.LIST_SPECIES)).rows;
+    if (params) {
+      const rows = (await c.query(q.SEARCH_ANIMALS, params)).rows;
+      return [list, rows, rows.length];
+    }
+    if (error) return [list, [], 0];
+    const count = (await c.query(q.COUNT_ADOPTABLE)).rows[0].total;
+    // A page number past the end shows the last page.
+    pageCount = Math.max(1, Math.ceil(count / PAGE_SIZE));
+    pageNo = Math.min(pageNo, pageCount);
+    const rows = (await c.query(q.ADOPTABLE_ANIMALS, [PAGE_SIZE, (pageNo - 1) * PAGE_SIZE])).rows;
+    return [list, rows, count];
+  });
   if (error) res.locals.flash.push({ type: 'error', text: error });
   res.render('candidate/animals', {
     title: searching ? 'Arama sonuçları' : 'Sahiplenilebilir dostlar',
-    species, animals, searching, query: { species_id, min_age, max_age },
+    species, animals, total, searching, query: { species_id, min_age, max_age },
+    pageNo, pageSize: PAGE_SIZE, pageCount,
   });
 }));
 
