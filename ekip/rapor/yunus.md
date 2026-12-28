@@ -305,8 +305,15 @@ Madde sorumluları kendi bölümlerinde bu görüntüleri kullanabilir.
 
 **Deneme hesapları**
 
-| Rol | E-posta | Şifre |
-|---|---|---|
-| Barınak personeli (admin) | `admin@pawmatch.test` | `admin123` |
-| Barınak personeli (admin) | `tamerarda@gmail.com` | `Baran16Arceken` |
-| Sahiplenme adayı | `aday@pawmatch.test` | `aday123` |
+| Rol | E-posta |
+|---|---|
+| Barınak personeli (admin) | `admin@pawmatch.test` |
+| Sahiplenme adayı | `aday@pawmatch.test` |
+
+**Yerel kurulum**
+
+Yeni kurulum için örnek parolalar `sql/02_seed.sql` dosyasının başındaki açıklamada yer alır. Mevcut veritabanında bu dosyayı yeniden çalıştırmak tüm verileri siler.
+
+**Canlı uygulama**
+
+[Canlı giriş ekranında](https://pawmatch-k2vk.onrender.com/login) aynı e-posta adreslerini kullanın. Güncel canlı parolaları proje ekibinden alın.

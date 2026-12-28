@@ -4,11 +4,9 @@
 -- Running it again deletes all rows and loads the same data. Dates are counted
 -- back from today, so "last 30 days" figures never go stale.
 --
--- Demo accounts (animals, candidates and .test addresses are made up):
+-- Local demo accounts only. The hosted app uses separate passwords.
 --   staff:     admin@pawmatch.test / admin123
---   staff:     tamerarda@gmail.com / Baran16Arceken
 --   candidate: aday@pawmatch.test  / aday123
--- The other staff use admin123, the other candidates aday123.
 SET client_encoding = 'UTF8';
 
 BEGIN;

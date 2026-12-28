@@ -3,6 +3,10 @@
 Term project for **BLM3041 Database Management** (Yıldız Technical University, Fall 2026).
 A PostgreSQL-backed application with a user interface for managing shelter animals, adoption applications and shelter statistics.
 
+[Project report (PDF)](rapor.pdf) · [Live demo](https://pawmatch-k2vk.onrender.com/login)
+
+The demo accounts are `admin@pawmatch.test` (staff) and `aday@pawmatch.test` (candidate). Ask the team for the live passwords. For a fresh local installation, use the [local demo credentials](sql/02_seed.sql#L7-L10).
+
 ## Features
 - **Animal records**: animals are registered with species, age, vaccination status and health records.
 - **Adoption applications**: candidates apply to adopt an animal; shelter staff approve or reject applications.

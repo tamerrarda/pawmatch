@@ -130,10 +130,9 @@ Kaynak: `sql/03_views_queries.sql`; aynı sorgular `app/src/queries.js` içinde.
 - İstatistik: `species_name, adoptions, avg_wait_days`. En çok sahiplenilen tür üstte.
 
 ## Deneme hesapları
-`sql/02_seed.sql` içinde. Yalnızca yerel deneme ve sunum için.
-- Admin: `admin@pawmatch.test` / `admin123`
-- Admin: `tamerarda@gmail.com` / `Baran16Arceken`
-- Aday: `aday@pawmatch.test` / `aday123` (onaylanmış, reddedilmiş ve bekleyen başvuruları var)
+[Deneme hesapları ve ortama göre giriş bilgileri](../app/README.md#deneme-hesapları)
+
+- Yerel örnek veride adayın onaylanmış, reddedilmiş ve bekleyen başvuruları var.
 - `Karadeniz Pati Barınağı` bilerek tam dolu: oraya hayvan eklemek T2'nin "dolu" hatasını gösterir.
 
 ## Seed verisinden beklenenler
