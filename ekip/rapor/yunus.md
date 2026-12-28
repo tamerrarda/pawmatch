@@ -176,7 +176,9 @@ VALUES ($1, $2, $3) RETURNING user_id, full_name, role;
 
 ![Kayıt ekranı](ekran/28-kayit.png)
 
-**2. Her istekte `SET ROLE`.** Girişten sonraki her istek havuzdan kendi bağlantısını alır, önce kullanıcının veritabanı rolüne geçer, iş bitince `RESET ROLE` yapar. Bağlantı iş sırasında koparsa uygulama kapanmaz, bozuk bağlantı havuzdan çıkarılır. İşlem kendiliğinden tekrarlanmaz, çünkü kayıt yapılmış olabilir. Böylece yetkileri PostgreSQL de denetler: aday rolüyle çalışan bir sorgu `animal` tablosuna yazamaz, şifre sütununu okuyamaz. Rol adı parametre alamadığı için yalnızca bu iki sabit ad kullanılır.
+**2. Her istekte `SET ROLE`.** Girişten sonraki her istek havuzdan kendi bağlantısını alır, önce kullanıcının veritabanı rolüne geçer, iş bitince `RESET ROLE` yapar. Böylece yetkileri PostgreSQL de denetler: aday rolüyle çalışan bir sorgu `animal` tablosuna yazamaz, şifre sütununu okuyamaz. Rol adı parametre alamadığı için yalnızca bu iki sabit ad kullanılır.
+
+Bağlantı iş sırasında koparsa uygulama kapanmaz, bozuk bağlantı havuzdan çıkarılır. İşlem kendiliğinden tekrarlanmaz, çünkü kayıt yapılmış olabilir.
 
 ```js
 const DB_ROLES = { admin: 'admin_role', candidate: 'candidate_role' };
