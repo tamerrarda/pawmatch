@@ -150,7 +150,7 @@ const CODE_MESSAGES = {
 
 ## Madde 13: İki rol ve yetki (uygulama tarafı)
 
-Veritabanı tarafı (`admin_role`, `candidate_role` ve GRANT'ler) Tamer'in bölümünde, `sql/06_roles.sql` içinde. Uygulama tarafı üç adımdan oluşur.
+Veritabanı tarafı (`admin_role`, `candidate_role` ve GRANT'ler) bir önceki başlıkta ve `sql/06_roles.sql` içinde. Uygulama tarafı üç adımdan oluşur.
 
 **1. Giriş.** Uygulama veritabanına `pawmatch_app` kullanıcısıyla bağlanır. Bu kullanıcı yalnızca giriş ve kayıt sorgularını çalıştırabilir. Şifre veritabanında bcrypt özeti olarak durur ve uygulamada kontrol edilir; kullanıcının rolü oturuma yazılır.
 
@@ -287,4 +287,4 @@ Madde sorumluları kendi bölümlerinde bu görüntüleri kullanabilir.
 
 1. Veritabanını kökteki `README.md` → "Getting started" adımlarıyla kurun ve `.env` dosyasını doldurun.
 2. `app/` klasöründe `npm install`, ardından `npm start`. Arayüz `http://localhost:3000` adresinde açılır.
-3. Deneme hesapları `ekip/API_CONTRACT.md` → "Deneme hesapları" bölümünde.
+3. Deneme hesapları: barınak personeli `admin@pawmatch.test` / `admin123` veya `tamerarda@gmail.com` / `Baran16Arceken`, sahiplenme adayı `aday@pawmatch.test` / `aday123`.
