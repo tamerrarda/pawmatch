@@ -37,6 +37,8 @@ export function isPgError(err) {
 
 export function toTurkishMessage(err) {
   if (err?.code === 'ECONNREFUSED') return 'Veritabanına bağlanılamadı. PostgreSQL çalışıyor mu?';
+  // Set by withRole. The write may have been saved just before the connection broke.
+  if (err?.connectionLost) return 'Veritabanı bağlantısı koptu. Bir kayıt işlemi yapıyorsanız tekrar denemeden önce kaydedilip kaydedilmediğini kontrol edin.';
   if (!isPgError(err)) return 'Beklenmeyen bir hata oluştu.';
   // P0001: RAISE EXCEPTION from our own functions/triggers; their text is already Turkish.
   if (err.code === 'P0001') return err.message;

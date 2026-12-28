@@ -21,32 +21,47 @@ export function queryAsApp(text, params) {
 }
 
 // Runs fn(client) as the given app role. Returns { result, notices }.
-// On failure the thrown error carries .notices as well.
+// On failure the thrown error carries .notices and .connectionLost as well.
+// Nothing is retried after a lost connection: a write may already be saved.
 export async function withRole(appRole, fn) {
   const dbRole = DB_ROLES[appRole];
   if (!dbRole) throw new Error(`Unknown app role: ${appRole}`);
 
   const client = await pool.connect();
+  // The pool listens for errors only while a connection is idle. Without this
+  // listener, losing the connection here would end the process.
+  let connectionLost = false;
+  const onError = (err) => {
+    connectionLost = true;
+    console.warn(`Database connection lost during a request: ${err.message}`);
+  };
+  client.on('error', onError);
+
   const notices = [];
   const onNotice = (msg) => notices.push(msg.message);
   client.on('notice', onNotice);
 
-  let broken = false;
+  let failure;
   try {
     await client.query(`SET ROLE ${dbRole}`);
     const result = await fn(client);
     return { result, notices };
   } catch (err) {
+    failure = err;
     err.notices = notices;
     throw err;
   } finally {
     client.off('notice', onNotice);
-    try {
-      await client.query('RESET ROLE');
-    } catch {
-      broken = true;
+    if (!connectionLost) {
+      try {
+        await client.query('RESET ROLE');
+      } catch {
+        connectionLost = true;
+      }
     }
-    client.release(broken);
+    if (failure) failure.connectionLost = connectionLost;
+    client.release(connectionLost);   // true: the pool drops this connection
+    client.off('error', onError);     // the pool listens again from here on
   }
 }
 

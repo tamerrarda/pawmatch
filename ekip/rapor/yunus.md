@@ -176,7 +176,7 @@ VALUES ($1, $2, $3) RETURNING user_id, full_name, role;
 
 ![Kayıt ekranı](ekran/28-kayit.png)
 
-**2. Her istekte `SET ROLE`.** Girişten sonraki her istek havuzdan kendi bağlantısını alır, önce kullanıcının veritabanı rolüne geçer, iş bitince `RESET ROLE` yapar. Böylece yetkileri PostgreSQL de denetler: aday rolüyle çalışan bir sorgu `animal` tablosuna yazamaz, şifre sütununu okuyamaz. Rol adı parametre alamadığı için yalnızca bu iki sabit ad kullanılır.
+**2. Her istekte `SET ROLE`.** Girişten sonraki her istek havuzdan kendi bağlantısını alır, önce kullanıcının veritabanı rolüne geçer, iş bitince `RESET ROLE` yapar. Bağlantı iş sırasında koparsa uygulama kapanmaz, bozuk bağlantı havuzdan çıkarılır. İşlem kendiliğinden tekrarlanmaz, çünkü kayıt yapılmış olabilir. Böylece yetkileri PostgreSQL de denetler: aday rolüyle çalışan bir sorgu `animal` tablosuna yazamaz, şifre sütununu okuyamaz. Rol adı parametre alamadığı için yalnızca bu iki sabit ad kullanılır.
 
 ```js
 const DB_ROLES = { admin: 'admin_role', candidate: 'candidate_role' };
@@ -186,26 +186,40 @@ export async function withRole(appRole, fn) {
   if (!dbRole) throw new Error(`Unknown app role: ${appRole}`);
 
   const client = await pool.connect();
+  // The pool listens for errors only while a connection is idle. Without this
+  // listener, losing the connection here would end the process.
+  let connectionLost = false;
+  const onError = (err) => {
+    connectionLost = true;
+    console.warn(`Database connection lost during a request: ${err.message}`);
+  };
+  client.on('error', onError);
+
   const notices = [];
   const onNotice = (msg) => notices.push(msg.message);
   client.on('notice', onNotice);          // Req 12: trigger messages for the UI
 
-  let broken = false;
+  let failure;
   try {
     await client.query(`SET ROLE ${dbRole}`);
     const result = await fn(client);
     return { result, notices };
   } catch (err) {
+    failure = err;
     err.notices = notices;
     throw err;
   } finally {
     client.off('notice', onNotice);
-    try {
-      await client.query('RESET ROLE');
-    } catch {
-      broken = true;
+    if (!connectionLost) {
+      try {
+        await client.query('RESET ROLE');
+      } catch {
+        connectionLost = true;
+      }
     }
-    client.release(broken);
+    if (failure) failure.connectionLost = connectionLost;
+    client.release(connectionLost);   // true: the pool drops this connection
+    client.off('error', onError);     // the pool listens again from here on
   }
 }
 ```
