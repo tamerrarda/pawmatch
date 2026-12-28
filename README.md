@@ -47,6 +47,14 @@ for f in sql/04_functions.sql sql/05_triggers.sql sql/06_roles.sql; do psql -v O
 ```
 The first command is needed for candidate sign-up if the database was created before it was added to `01_schema.sql`.
 
+To add the team admin account to a database that already has data, run only its `INSERT` from `02_seed.sql`, as the owner of the database:
+```sh
+sed -n '/^-- Team account/,/;$/p' sql/02_seed.sql | psql -v ON_ERROR_STOP=1 -d pawmatch
+```
+If this fails with a unique violation on `app_user_email_key`, the e-mail address is already registered and nothing was changed. Check that account's role by hand.
+
+**Do not run the whole `02_seed.sql` on a database you want to keep:** it deletes the rows in all 9 tables and loads the sample data again. If you do want that, stop the interface first and start it again afterwards. User ids are given out again, so a session that is still open could end up on another person's account.
+
 ## Team
 - Tamer
 - Baran Aktan
