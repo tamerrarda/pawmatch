@@ -4,10 +4,11 @@
 -- Running it again deletes all rows and loads the same data. Dates are counted
 -- back from today, so "last 30 days" figures never go stale.
 --
--- Demo accounts (all data is made up; .test addresses do not exist):
+-- Demo accounts (animals, candidates and .test addresses are made up):
 --   staff:     admin@pawmatch.test / admin123
+--   staff:     tamerarda@gmail.com / Baran16Arceken
 --   candidate: aday@pawmatch.test  / aday123
--- The other staff and candidates have the same passwords as these two.
+-- The other staff use admin123, the other candidates aday123.
 SET client_encoding = 'UTF8';
 
 BEGIN;
@@ -90,6 +91,11 @@ CROSS JOIN LATERAL (SELECT
   (ARRAY['Kaya','Demir','Şahin','Çelik','Yıldız','Öztürk','Aydın','Arslan','Doğan','Kılıç','Koç','Kurt','Özkan',
          'Şimşek','Polat','Korkmaz','Erdoğan','Güneş','Tekin'])[n % 19 + 1] AS last_name
 ) AS names;
+
+-- Team account. Added last, so the ids of the accounts above stay the same.
+INSERT INTO app_user (full_name, email, password_hash, role)
+VALUES ('Tamer Arda', 'tamerarda@gmail.com',
+        '$2b$10$JXrl1Kk0bsRMhi50PirSGedvftl0TZ7/S6JhujgKMQ92LJv9ngPrO', 'admin');
 
 
 -- ---------- Animals ----------
