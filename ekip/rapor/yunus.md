@@ -20,8 +20,6 @@ Kod blokları `app/src/queries.js`, `app/src/routes/` ve `app/src/db.js` ile ayn
 
 ## Madde 4: Arayüzden INSERT, UPDATE ve DELETE
 
-Her işlem için önce senaryo, sonra arayüzün çalıştırdığı SQL ve ekran görüntüsü verildi.
-
 ### INSERT: barınak personeli hayvan ekler
 
 **Senaryo:** Personel "Hayvanlar → + Hayvan ekle" formunu doldurur. Numara (`animal_id`) formda sorulmaz, `animal_id_seq` sequence'inden otomatik gelir (madde 8). Barınak doluysa `trg_animal_shelter_count` kaydı engeller (madde 12).
@@ -150,7 +148,7 @@ const CODE_MESSAGES = {
 
 ## Madde 13: İki rol ve yetki (uygulama tarafı)
 
-Veritabanı tarafı (`admin_role`, `candidate_role` ve GRANT'ler) Tamer'in bölümünde, `sql/06_roles.sql` içinde. Uygulama tarafı üç adımdan oluşur.
+Veritabanı tarafı (`admin_role`, `candidate_role` ve GRANT'ler) bir önceki başlıkta ve `sql/06_roles.sql` içinde. Uygulama tarafında dört parça var.
 
 **1. Giriş.** Uygulama veritabanına `pawmatch_app` kullanıcısıyla bağlanır. Bu kullanıcı yalnızca giriş ve kayıt sorgularını çalıştırabilir. Şifre veritabanında bcrypt özeti olarak durur ve uygulamada kontrol edilir; kullanıcının rolü oturuma yazılır.
 
@@ -178,7 +176,7 @@ VALUES ($1, $2, $3) RETURNING user_id, full_name, role;
 
 ![Kayıt ekranı](ekran/28-kayit.png)
 
-**2. Her istekte `SET ROLE`.** Girişten sonraki her istek havuzdan kendi bağlantısını alır, önce kullanıcının veritabanı rolüne geçer, iş bitince `RESET ROLE` yapar. Böylece yetki farkı yalnızca arayüzde değil, PostgreSQL'in kendisinde de uygulanır: aday rolüyle çalışan bir sorgu `animal` tablosuna yazamaz, şifre sütununu okuyamaz. Rol adı parametre alamadığı için yalnızca bu iki sabit ad kullanılır.
+**2. Her istekte `SET ROLE`.** Girişten sonraki her istek havuzdan kendi bağlantısını alır, önce kullanıcının veritabanı rolüne geçer, iş bitince `RESET ROLE` yapar. Böylece yetkileri PostgreSQL de denetler: aday rolüyle çalışan bir sorgu `animal` tablosuna yazamaz, şifre sütununu okuyamaz. Rol adı parametre alamadığı için yalnızca bu iki sabit ad kullanılır.
 
 ```js
 const DB_ROLES = { admin: 'admin_role', candidate: 'candidate_role' };
@@ -287,4 +285,12 @@ Madde sorumluları kendi bölümlerinde bu görüntüleri kullanabilir.
 
 1. Veritabanını kökteki `README.md` → "Getting started" adımlarıyla kurun ve `.env` dosyasını doldurun.
 2. `app/` klasöründe `npm install`, ardından `npm start`. Arayüz `http://localhost:3000` adresinde açılır.
-3. Deneme hesapları `ekip/API_CONTRACT.md` → "Deneme hesapları" bölümünde.
+3. Aşağıdaki hesaplardan biriyle giriş yapın.
+
+**Deneme hesapları**
+
+| Rol | E-posta | Şifre |
+|---|---|---|
+| Barınak personeli (admin) | `admin@pawmatch.test` | `admin123` |
+| Barınak personeli (admin) | `tamerarda@gmail.com` | `Baran16Arceken` |
+| Sahiplenme adayı | `aday@pawmatch.test` | `aday123` |

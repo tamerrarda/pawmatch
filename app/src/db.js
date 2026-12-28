@@ -7,6 +7,10 @@ import pg from 'pg';
 // Connection settings come from PGHOST, PGPORT, PGDATABASE, PGUSER, PGPASSWORD.
 const pool = new pg.Pool({ max: 10 });
 
+// Idle connections break when PostgreSQL stops or restarts. Without a listener
+// that error would end the process; the pool replaces the connection by itself.
+pool.on('error', (err) => console.warn(`Idle database connection lost: ${err.message}`));
+
 // App role -> database role. SET ROLE cannot take a bind parameter,
 // so only these whitelisted names are ever interpolated.
 const DB_ROLES = { admin: 'admin_role', candidate: 'candidate_role' };
