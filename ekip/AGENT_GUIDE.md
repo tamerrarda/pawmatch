@@ -13,7 +13,7 @@ Bu rehber, dört kişinin kendi seçtiği AI agent'larla (Claude Code, Codex, Cu
 
 ## Değişmez kurallar
 - Ders slaytları ve duyuru PDF'i (`slaytlar/`, `projekonusu/`) yalnızca Tamer'in makinesinde durur: asla commit'lenmez, push'lanmaz, zip'e konmaz. Ekibin onlara ihtiyacı yok; gereken her şey `REQUIREMENTS.md`, `NOTATION.md` ve `SQL_REFERENCE.md`'de.
-- Hiçbir AI agent co-author değildir: commit ve PR mesajlarına `Co-Authored-By: ...` veya `Generated with ...` satırı eklenmez. Commit yalnızca onu atan ekip üyesine aittir.
+- Hiçbir AI agent co-author değildir: commit ve PR mesajlarına `Co-Authored-By: ...` veya `Generated with ...` satırı eklenmez. İşi birlikte yapan ekip üyeleri `Co-authored-by` ile yazılabilir.
 - Proje duyurusundaki her şart karşılanmalı. Emin olmadığında `ekip/REQUIREMENTS.md`'ye ve `ekip/CHECKLIST.md`'ye bak; agent'ın önerisi şartlarla çelişirse şartlar kazanır.
 - Kendi görev alanının dışındaki dosyaları değiştirmeden önce sahibine haber ver (bkz. bölüm 2).
 
@@ -55,7 +55,7 @@ sql/01_schema.sql  sql/02_seed.sql  sql/03_views_queries.sql  sql/04_functions.s
 ## 5. Git akışı
 - İşe başlarken güncel `main`'den yeni branch aç: `git switch main && git pull && git switch -c feat/<isim>-<konu>`.
 - Branch: `feat/<isim>-<konu>` (ör. `feat/baran-aktan-triggers`). Küçük, sık commit.
-- Commit mesajı İngilizce, emir kipinde: `Add adoption approval trigger`. Co-Authored-By satırı yok.
+- Commit mesajı İngilizce, emir kipinde: `Add adoption approval trigger`. AI agent için Co-Authored-By satırı yok.
 - PR açmadan önce: SQL testini (bu rehberin 3. bölümü) çalıştır, `ekip/CHECKLIST.md`'yi güncelle.
 - PR'ı en az 1 kişi onaylar, sonra `main`'e merge edilir. `main`'e doğrudan push yok.
 - İşin `main`'e merge edilince gruba haber ver; başkaları onu bekliyor olabilir.
@@ -65,4 +65,4 @@ sql/01_schema.sql  sql/02_seed.sql  sql/03_views_queries.sql  sql/04_functions.s
 - Agent duyuru şartıyla çelişen bir şey önerirse `ekip/REQUIREMENTS.md` kazanır. Plan değişikliği gerekiyorsa `ekip/PLAN.md` için PR açılır.
 - `ekip/API_CONTRACT.md`'deki imzalar sözleşmedir: değişiklik gerekiyorsa Yunus'a ve imzanın sahibine haber ver.
 - Tablo ve sütun adları `ekip/PLAN.md`'deki gibi kalır. Farklı bir ad gerekiyorsa önce gruba yaz: fonksiyonlar, trigger'lar, seed ve arayüz bu adlara bağlı.
-- Agent'tan commit istediğinde mesajın İngilizce olduğunu ve co-author satırı olmadığını kontrol et.
+- Agent'tan commit istediğinde mesajın İngilizce olduğunu ve AI agent için co-author satırı olmadığını kontrol et.

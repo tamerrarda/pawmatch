@@ -30,7 +30,47 @@ Diyagram derste kullanılan notasyonla (Chen / Silberschatz) çizildi.
 
 **Normalizasyon.** Bütün tablolar 3NF'dedir. Nitelikler atomiktir. Bileşik anahtarlı iki tabloda (`health_record`, `animal_vaccine`) diğer nitelikler anahtarın tamamına bağlıdır. Tür, barınak, aşı ve kullanıcı bilgileri yalnızca kendi tablolarında durur, diğer tablolar bunlara yabancı anahtarla bağlanır.
 
-**Bilerek saklanan değer.** `shelter.current_count` hayvanlardan sayılarak da bulunabilir. Konu her sahiplenmeden sonra doluluğun güncellenmesini istediği için bu değer saklanır ve trigger'larla güncellenir (madde 12).
+**Bilerek saklanan değer.** `shelter.current_count` hayvanlardan sayılarak da bulunabilir. Konu her sahiplenmeden sonra doluluğun güncellenmesini istediği için bu değer saklanır; ekleme, silme ve sahiplenmede trigger'lar günceller (madde 12a ve 12b).
+
+## Tabloların ekran görüntüleri
+
+Görüntüler pgAdmin'den, `sql/` dosyaları boş veritabanına yüklendikten sonra alındı.
+
+### `shelter`
+
+![shelter tablosu](ekran/tablo-1-shelter.png)
+
+### `species`
+
+![species tablosu](ekran/tablo-2-species.png)
+
+### `animal`
+
+![animal tablosu](ekran/tablo-3-animal.png)
+
+### `health_record`
+
+![health_record tablosu](ekran/tablo-4-health_record.png)
+
+### `vaccine`
+
+![vaccine tablosu](ekran/tablo-5-vaccine.png)
+
+### `animal_vaccine`
+
+![animal_vaccine tablosu](ekran/tablo-6-animal_vaccine.png)
+
+### `app_user`
+
+![app_user tablosu](ekran/tablo-7-app_user.png)
+
+### `application`
+
+![application tablosu](ekran/tablo-8-application.png)
+
+### `adoption`
+
+![adoption tablosu](ekran/tablo-9-adoption.png)
 
 ## Madde 2: Birincil ve yabancı anahtarlar
 
@@ -159,7 +199,7 @@ Planning Time: 0.553 ms
 Execution Time: 0.088 ms
 ```
 
-`Bitmap Index Scan on idx_animal_species_age` satırı index'in kullanıldığını gösterir. `Index Cond` satırında hem tür hem yaş koşulu var, yani ikisi de index üzerinden aranır.
+`Bitmap Index Scan on idx_animal_species_age` satırı index'in kullanıldığını gösterir. `Index Cond` satırında hem tür hem yaş koşulu var.
 
 İkinci bir index iş kuralı için kullanılır: aynı adayın aynı hayvan için bekleyen en fazla bir başvurusu olabilir.
 
@@ -187,11 +227,11 @@ VALUES ($1, $2, $3, $4, $5, $6) RETURNING animal_id;
 
 ![Hayvan eklendi](ekran/14-hayvan-eklendi.png)
 
-Numaralar arasında boşluk olabilir (görüntüde #600'den sonra #658). Sequence, geri alınan bir eklemede veya silinen bir kayıtta numarayı geri vermez. Böylece aynı numara iki kez kullanılmaz.
+Örnek veride son numara #600 idi, eklenen hayvan #601 oldu. Numaralar arasında boşluk olabilir: sequence, geri alınan bir eklemede veya silinen bir kayıtta numarayı geri vermez. Böylece aynı numara iki kez kullanılmaz.
 
 ## Madde 13: Roller ve yetkiler (veritabanı tarafı)
 
-Uygulama tarafı (giriş, `SET ROLE`, ekran koruması) Yunus'un bölümündedir.
+Uygulama tarafı (giriş, `SET ROLE`, ekran koruması) bir sonraki başlıktadır.
 
 | Rol | Görevi |
 |---|---|
