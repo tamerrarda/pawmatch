@@ -132,6 +132,7 @@ Kaynak: `sql/03_views_queries.sql`; aynı sorgular `app/src/queries.js` içinde.
 ## Deneme hesapları
 `sql/02_seed.sql` içinde. Yalnızca yerel deneme ve sunum için.
 - Admin: `admin@pawmatch.test` / `admin123`
+- Admin: `tamerarda@gmail.com` / `Baran16Arceken`
 - Aday: `aday@pawmatch.test` / `aday123` (onaylanmış, reddedilmiş ve bekleyen başvuruları var)
 - `Karadeniz Pati Barınağı` bilerek tam dolu: oraya hayvan eklemek T2'nin "dolu" hatasını gösterir.
 

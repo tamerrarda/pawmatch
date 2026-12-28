@@ -14,7 +14,7 @@ Veritabanında 9 tablo var ve her birinde en az 10 kayıt bulunuyor.
 | `health_record` | 1094 |
 | `vaccine` | 11 |
 | `animal_vaccine` | 3242 |
-| `app_user` | 60 |
+| `app_user` | 61 |
 | `application` | 241 |
 | `adoption` | 105 |
 
