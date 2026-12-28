@@ -6,6 +6,7 @@ const CONSTRAINT_MESSAGES = {
   // The interface only inserts into animal_vaccine, so these mean an unknown id.
   animal_vaccine_vaccine_id_fkey: 'Seçilen aşı bulunamadı.',
   animal_vaccine_animal_id_fkey: 'Hayvan bulunamadı.',
+  idx_application_one_pending: 'Bu hayvan için zaten bekleyen bir başvurunuz var.',
   app_user_email_key: 'Bu e-posta ile kayıtlı bir hesap var. Giriş yapmayı deneyin.',
 };
 
@@ -36,6 +37,8 @@ export function isPgError(err) {
 
 export function toTurkishMessage(err) {
   if (err?.code === 'ECONNREFUSED') return 'Veritabanına bağlanılamadı. PostgreSQL çalışıyor mu?';
+  // Set by withRole. The write may have been saved just before the connection broke.
+  if (err?.connectionLost) return 'Veritabanı bağlantısı koptu. Bir kayıt işlemi yapıyorsanız tekrar denemeden önce kaydedilip kaydedilmediğini kontrol edin.';
   if (!isPgError(err)) return 'Beklenmeyen bir hata oluştu.';
   // P0001: RAISE EXCEPTION from our own functions/triggers; their text is already Turkish.
   if (err.code === 'P0001') return err.message;

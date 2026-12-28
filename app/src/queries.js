@@ -1,12 +1,11 @@
 // Every SQL statement the interface runs, in one place.
-// Section A mirrors ekip/API_CONTRACT.md word for word.
-// Section B lists the supporting queries; API_CONTRACT.md documents them under
-// "Arayüzün yardımcı sorguları".
+// Section A holds the queries that meet the project requirements.
+// Section B lists the supporting queries of the screens.
 
-// ---------- A. Contract (ekip/API_CONTRACT.md) ----------
+// ---------- A. Requirement queries ----------
 
 // Req 13: login, run as pawmatch_app before SET ROLE.
-// full_name is an addition to the contract (shown in the top bar).
+// full_name is shown in the top bar.
 export const LOGIN = `
   SELECT user_id, full_name, role, password_hash
   FROM app_user WHERE email = $1`;
@@ -120,7 +119,7 @@ export const WITHDRAW_APPLICATION = `
 // Req 11c: (user_id, status); status NULL returns every application.
 export const APPLICATION_HISTORY = `SELECT * FROM fn_user_application_history($1, $2)`;
 
-// ---------- B. Supporting queries (API_CONTRACT.md: Arayüzün yardımcı sorguları) ----------
+// ---------- B. Supporting queries ----------
 
 export const LIST_SPECIES = `SELECT species_id, name FROM species ORDER BY name`;
 

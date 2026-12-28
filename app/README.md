@@ -17,11 +17,14 @@ Node.js + Express + EJS. Veritabanına `pg` (node-postgres) ile parametreli ham 
    npm start        # ya da geliştirirken: npm run dev
    ```
 5. Tarayıcıda `http://localhost:3000` adresini açın.
+6. Deneme hesapları (`sql/02_seed.sql`):
+   - Barınak personeli: `admin@pawmatch.test` / `admin123` veya `tamerarda@gmail.com` / `Baran16Arceken`
+   - Sahiplenme adayı: `aday@pawmatch.test` / `aday123`
 
 ## Nasıl çalışır
 - **Roller (madde 13):** Uygulama `pawmatch_app` ile bağlanır. Girişten sonra her istek havuzdan kendi bağlantısını alır, `SET ROLE admin_role` ya da `SET ROLE candidate_role` çalıştırır ve iş bitince `RESET ROLE` yapar (`src/db.js`). Yetki farkını PostgreSQL uygular.
 - **Trigger mesajları (madde 12):** `RAISE NOTICE` mesajları yakalanır ve sayfada "Sistem bildirimi" olarak gösterilir. `RAISE EXCEPTION` ve kısıt ihlalleri Türkçe hata mesajına çevrilir (`src/pgErrors.js`).
-- **Sorgular:** Uygulamanın çalıştırdığı bütün SQL `src/queries.js` içinde durur. A bölümü `ekip/API_CONTRACT.md` ile birebir aynıdır.
+- **Sorgular:** Uygulamanın çalıştırdığı bütün SQL `src/queries.js` içinde durur. A bölümünde proje maddelerini karşılayan sorgular, B bölümünde ekranların yardımcı sorguları vardır.
 
 ## Ekranlar
 | Rol | Ekran | Adres | Madde |
