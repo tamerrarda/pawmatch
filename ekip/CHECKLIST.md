@@ -6,9 +6,10 @@
 Kod, rapor görüntüleri ve rapor metni tamam. Arayüzün görünümü artık değiştirilmemeli, yoksa görüntüler eskir.
 - [ ] Form linki ilan edilince zip'i yükle (3 Ocak 2027 21:00).
 - [ ] Randevu saatini öğren, prova yap, 4–5 Ocak sunumuna herkes katılsın.
-- `sql/` veya `ekip/rapor/` değişirse `pawmatch_schema.sql`, `rapor.pdf` ve zip yeniden üretilmeli.
-- Mevcut veritabanı olanlar: `README.md` → "Updating an existing database". `tamerarda@gmail.com` hesabı `02_seed.sql` ile gelir, bunun için veritabanı baştan yüklenmeli.
-- Son test (28 Aralık 2026, PostgreSQL 18): `pawmatch_schema.sql` boş veritabanına hatasız yükleniyor, `sql/tests/` geçiyor, arayüz baştan sona denendi, PostgreSQL yeniden başlatılınca uygulama çalışmaya devam ediyor.
+- [ ] PR'ları şu sırayla birleştir: #23 → #22 → #25. #22'deki rapor metni #23'ün eklediği hesabı, #25'teki kontrol listesi de ikisini anlatıyor. #24 bağımsız, her an birleştirilebilir.
+- `sql/`, `app/`, `README.md` veya `ekip/rapor/` değişirse `pawmatch_schema.sql`, `rapor.pdf` ve zip yeniden üretilmeli.
+- Mevcut veritabanı olanlar: `README.md` → "Updating an existing database". `tamerarda@gmail.com` hesabı da oradaki tek komutla eklenir, veriler silinmez. `02_seed.sql`'in tamamı bütün verileri siler; çalıştırılacaksa önce uygulama kapatılmalı.
+- Son test (28 Aralık 2026, PostgreSQL 18): `pawmatch_schema.sql` boş veritabanına hatasız yükleniyor, `sql/tests/` geçiyor, arayüz baştan sona denendi, PostgreSQL yeniden başlatılınca uygulama çalışmaya devam ediyor (bağlantı boştayken ve istek sürerken ayrı ayrı denendi).
 
 ## Veritabanı ve uygulama (1–13)
 - [x] 1. ≥4 tablo, her tabloda ≥10 kayıt · 9 tablo, `02_seed.sql` · — · Baran Arçeken
