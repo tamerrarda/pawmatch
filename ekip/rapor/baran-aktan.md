@@ -4,7 +4,7 @@ Kod blokları `sql/04_functions.sql` ve `sql/05_triggers.sql` ile aynıdır; o d
 
 ## Madde 11: Parametre alan üç SQL fonksiyonu
 
-Üç fonksiyon da parametrelerini arayüzden alır, sonucu ekranda tablo olarak gösterilir. Her biri farklı bir ihtiyacı karşılar.
+Üç fonksiyon da parametrelerini arayüzden alır, sonucu ekranda tablo olarak gösterilir.
 
 ### 11a. `fn_recommend_animals`: adaya hayvan önerisi (RECORD + CURSOR)
 
@@ -488,10 +488,6 @@ EXECUTE FUNCTION trgf_check_promotion();
 
 **Mesaj:** `Bekleyen başvurusu olan aday admin yapılamaz.` Arayüzdeki sorgu bekleyen başvuruyu kendisi de kontrol ettiği için bu mesaj yalnızca başvuru tam o anda geldiyse görünür.
 
-### `current_count` neden saklanıyor?
-
-Bu değer `animal` tablosundan hesaplanabilir. Duyuru doluluğun her sahiplenmeden sonra güncellenmesini istediği için bilinçli olarak saklandı; 12a ve 12b değeri her ekleme, silme ve sahiplenmede doğru tutar.
-
 ## Testler
 
-`sql/tests/test_functions.sql` ve `sql/tests/test_triggers.sql` hem başarılı hem hatalı durumları `ASSERT` ile kontrol eder ve sonunda `ROLLBACK` ile kendi verisini geri alır.
+`sql/tests/` klasöründe fonksiyonlar, trigger'lar, sorgular ve roller için birer test dosyası var. Testler başarılı ve hatalı durumları `ASSERT` ile kontrol eder, sonunda `ROLLBACK` ile kendi verisini geri alır.

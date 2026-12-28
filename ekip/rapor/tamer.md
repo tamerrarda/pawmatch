@@ -30,7 +30,7 @@ Diyagram derste kullanılan notasyonla (Chen / Silberschatz) çizildi.
 
 **Normalizasyon.** Bütün tablolar 3NF'dedir. Nitelikler atomiktir. Bileşik anahtarlı iki tabloda (`health_record`, `animal_vaccine`) diğer nitelikler anahtarın tamamına bağlıdır. Tür, barınak, aşı ve kullanıcı bilgileri yalnızca kendi tablolarında durur, diğer tablolar bunlara yabancı anahtarla bağlanır.
 
-**Bilerek saklanan değer.** `shelter.current_count` hayvanlardan sayılarak da bulunabilir. Konu her sahiplenmeden sonra doluluğun güncellenmesini istediği için bu değer saklanır ve trigger'larla güncellenir (madde 12).
+**Bilerek saklanan değer.** `shelter.current_count` hayvanlardan sayılarak da bulunabilir. Konu her sahiplenmeden sonra doluluğun güncellenmesini istediği için bu değer saklanır; ekleme, silme ve sahiplenmede trigger'lar günceller (madde 12a ve 12b).
 
 ## Tabloların ekran görüntüleri
 
@@ -199,7 +199,7 @@ Planning Time: 0.553 ms
 Execution Time: 0.088 ms
 ```
 
-`Bitmap Index Scan on idx_animal_species_age` satırı index'in kullanıldığını gösterir. `Index Cond` satırında hem tür hem yaş koşulu var, yani ikisi de index üzerinden aranır.
+`Bitmap Index Scan on idx_animal_species_age` satırı index'in kullanıldığını gösterir. `Index Cond` satırında hem tür hem yaş koşulu var.
 
 İkinci bir index iş kuralı için kullanılır: aynı adayın aynı hayvan için bekleyen en fazla bir başvurusu olabilir.
 
